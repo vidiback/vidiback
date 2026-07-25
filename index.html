@@ -122,16 +122,16 @@
     ═══════════════════════════════════════════════ */
     .phone-mockup{
       position:relative;width:100%;height:85vh;max-height:844px;
-      z-index:10;background:#000;overflow:hidden;
+      z-index:10;background:transparent;overflow:hidden;
       border-radius:44px;border:14px solid rgba(255,255,255,.15);
       box-shadow:0 40px 100px rgba(0,0,0,.8),inset 0 0 20px rgba(150,255,0,.05);
     }
     @media(min-width:768px){.phone-mockup{width:390px}}
     @media(max-width:500px){.phone-mockup{width:100vw;height:100vh;max-height:none;border-radius:0;border:none}}
     .mockup-track{position:absolute;top:0;left:0;width:100%;height:800%;transition:transform .8s cubic-bezier(.2,1,.2,1);will-change:transform}
-    .snap-section{width:100%;height:12.5%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#000}
+    .snap-section{width:100%;height:12.5%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:transparent}
     .snap-video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
-    .video-overlay{position:absolute;bottom:0;left:0;width:100%;height:60%;background:linear-gradient(to top,rgba(0,0,0,.95) 0%,rgba(0,0,0,.5) 40%,transparent 100%);z-index:2;pointer-events:none}
+    .video-overlay{display:none}
     .snap-content{position:relative;z-index:5;padding:0 24px 48px;width:100%;opacity:0;transform:translateY(30px);transition:opacity .6s var(--ease-out) .3s,transform .6s var(--ease-out) .3s}
     .snap-section.is-active .snap-content{opacity:1;transform:translateY(0)}
     .snap-content h2{font-size:2rem;font-weight:800;line-height:1.25;margin-bottom:12px;text-shadow:0 2px 20px rgba(0,0,0,.9);letter-spacing:-.02em}
@@ -470,11 +470,11 @@
     /* PHONE — deliberate asymmetry by scene */
     .phone-mockup{
       width:min(390px,34vw);height:min(82vh,844px);max-height:844px;
-      border:9px solid rgba(236,232,223,.13);border-radius:42px;background:#050607;
+      border:9px solid rgba(236,232,223,.13);border-radius:42px;background:transparent;
       box-shadow:0 36px 88px rgba(0,0,0,.58),0 0 0 1px rgba(236,232,223,.07);
       z-index:12;transition:transform .72s var(--ease),box-shadow .4s ease;
     }
-    .phone-mockup::before{content:"";position:absolute;z-index:110;top:7px;left:50%;width:30%;height:23px;transform:translateX(-50%);border-radius:0 0 13px 13px;background:#030303;pointer-events:none}
+    .phone-mockup::before{content:none;display:none}
     #featuresSection[data-scene="0"] .phone-mockup{transform:translateX(4vw)}
     #featuresSection[data-scene="1"] .phone-mockup{transform:translateX(-4.5vw)}
     #featuresSection[data-scene="2"] .phone-mockup{transform:translateX(0)}
@@ -513,7 +513,6 @@
     @media(max-width:600px){
       .topbar{padding-top:max(15px,env(safe-area-inset-top));padding-left:18px;padding-right:18px}.topbar-title{font-size:1rem}.topbar-logo{width:28px;height:28px}
       .phone-mockup{width:min(74vw,330px);height:min(72svh,700px);max-height:700px;border-width:7px;border-radius:34px}
-      .phone-mockup::before{height:18px;top:5px;border-radius:0 0 11px 11px}
       #featuresSection[data-scene] .phone-mockup{transform:translateX(0)}
       .scene-meta{left:18px;top:auto;bottom:20px;max-width:34vw}.scene-meta h3{font-size:21px}.scene-kicker{font-size:8px}.scene-note{display:none}
       .effect-variations{left:6%;right:6%;top:20%;bottom:28%;gap:8px}
@@ -987,42 +986,34 @@
         <div class="mockup-track" id="mockupTrack">
           <section class="snap-section" data-feature="01 · Effects">
             <video class="snap-video" src="./assets/videos/effect_feature.mp4" preload="auto" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f2Title">시선을 끄는 <span>효과</span></h2><p data-i18n="f2Desc">다양한 화면 효과로 영상에 몰입감을 더해줍니다.<br>원하는 느낌을 직관적으로 입혀보세요.</p></div>
           </section>
           <section class="snap-section" data-feature="02 · Filters">
             <video class="snap-video" src="./assets/videos/filter_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f3Title">분위기를 바꾸는 <span>필터</span></h2><p data-i18n="f3Desc">단순한 터치 한 번으로<br>영상의 전체적인 톤 앤 매너를 바꿀 수 있습니다.</p></div>
           </section>
           <section class="snap-section" data-feature="03 · Auto Caption">
             <video class="snap-video" src="./assets/videos/auto_caption_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f1Title">똑똑한 <span>자동 자막</span></h2><p data-i18n="f1Desc">영상 속 음성을 인식해 자막을 바로 달아줍니다.<br>귀찮은 타이핑 시간을 아껴보세요.</p></div>
           </section>
           <section class="snap-section" data-feature="04 · Motion Tracking">
             <video class="snap-video" src="./assets/videos/motion_tracking_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f4Title">놓치지 않는 <span>모션 트래킹</span></h2><p data-i18n="f4Desc">움직이는 대상을 부드럽게 따라갑니다.<br>원하는 위치에 요소를 자연스럽게 고정해 보세요.</p></div>
           </section>
           <section class="snap-section" data-feature="05 · Background Removal">
             <video class="snap-video" src="./assets/videos/cutout_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f5Title">깔끔한 <span>배경 제거</span></h2><p data-i18n="f5Desc">복잡한 조작 없이 피사체만 분리할 수 있습니다.<br>피사체를 더 돋보이게 만들어 보세요.</p></div>
           </section>
           <section class="snap-section" data-feature="06 · Text">
             <video class="snap-video" src="./assets/videos/text_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f7Title">감각적인 <span>텍스트</span></h2><p data-i18n="f7Desc">영상의 메시지를 가장 잘 전달할 수 있는<br>텍스트 디자인과 애니메이션을 제공합니다.</p></div>
           </section>
           <section class="snap-section" data-feature="07 · Stickers">
             <video class="snap-video" src="./assets/videos/sticker_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f6Title">포인트를 더하는 <span>스티커</span></h2><p data-i18n="f6Desc">위트 있는 스티커로 영상에 재미를 더해줍니다.<br>원하는 곳에 자유롭게 붙여보세요.</p></div>
           </section>
           <section class="snap-section" data-feature="08 · Transitions">
             <video class="snap-video" src="./assets/videos/transition_feature_v2.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="video-overlay"></div>
             <div class="snap-content"><h2 class="font-display" data-i18n="f8Title">자연스러운 <span>화면 전환</span></h2><p data-i18n="f8Desc">컷과 컷 사이를 부드럽게 이어주어<br>뚝뚝 끊기지 않는 영상을 완성할 수 있습니다.</p></div>
           </section>
         </div>
