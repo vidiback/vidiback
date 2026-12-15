@@ -3,1302 +3,306 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="편집을 더 쉽게, Vidiback. AI 자동 자막, 크로마키, 모션 트래킹까지 지원하는 완벽한 비디오 에디터입니다.">
-  <meta name="theme-color" content="#111214">
-  <title>Vidiback - 비디오 에디터</title>
+  <meta name="description" content="누구나 쉽게 만드는 AI 모바일 비디오 에디터, Vidiback. 자동 자막, 배경 제거, 모션 트래킹, 타임 리매핑, 필터, 화면 전환까지 한 번에 편집하세요.">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Vidiback - AI 모바일 비디오 에디터</title>
   <!-- Firebase Analytics (GA4): Firebase Console > Project settings > Web app > Measurement ID -->
   <meta name="firebase-measurement-id" content="G-EM9H2Z1GLR">
   <link rel="icon" href="./assets/icon/ic_app_logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      color-scheme: dark;
-      --brand:      #96FF00;
-      --brand-rgb:  150, 255, 0;
-      --cyan:       #00F0FF;
-      --purple:     #9D00FF;
-      --pink:       #FF2D78;
-      --yellow:     #FFE600;
-      --orange:     #FF6B00;
-      --ink:        #F8FAF5;
-      --muted:      rgba(248,250,245,.72);
-      --deep:       #000;
-      --ease:       cubic-bezier(.16,1,.3,1);
-      --ease-out:   cubic-bezier(.16,1,.3,1);
-    }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html{min-width:320px;width:100%;background:#000;text-size-adjust:100%;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-    body{
-      width:100%;min-height:100svh;overflow-x:hidden;
-      background:#000;color:var(--ink);
-      font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Pretendard,'Inter',"Segoe UI",sans-serif;
-      letter-spacing:-.015em;-webkit-font-smoothing:antialiased;
-      text-rendering:optimizeLegibility;word-break:keep-all;overflow-wrap:break-word;
-    }
-    h1,h2,h3,.font-display{font-family:'Outfit',sans-serif}
-    a{color:inherit;text-decoration:none}
-    video,img{display:block}
-    :focus-visible{outline:2px solid rgba(150,255,0,.96);outline-offset:5px}
-    /* ── TOPBAR ── */
-    .topbar{
-      position:fixed;z-index:200;inset:0 0 auto;
-      display:flex;justify-content:space-between;align-items:flex-start;
-      padding:max(22px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));
-      pointer-events:none;
-    }
-    .topbar-brand{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:transform .2s,opacity .2s}
-    .topbar-brand:hover{transform:translateY(-1px);opacity:.9}
-    .topbar-logo{width:32px;height:32px;border-radius:8px;object-fit:contain}
-    .topbar-title{font-size:1.25rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.5);margin-top:2px}
-    .language-switcher{position:relative;pointer-events:auto;color:rgba(248,250,245,.85);font-size:14px;font-weight:600;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-    .language-trigger{display:inline-flex;align-items:center;gap:7px;min-height:36px;user-select:none;cursor:pointer;transition:color .2s}
-    .language-trigger:hover{color:#fff}
-    .language-trigger::-webkit-details-marker{display:none}
-    .language-trigger::after{content:"";width:6px;height:6px;margin-top:-3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform 200ms var(--ease-out),margin-top 200ms var(--ease-out)}
-    .language-switcher[open] .language-trigger::after{margin-top:3px;transform:rotate(225deg)}
-    .language-menu{position:absolute;top:calc(100% + 8px);right:0;display:grid;min-width:130px;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(10,11,12,.85);box-shadow:0 20px 50px rgba(0,0,0,.4);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transform-origin:100% 0;animation:menuIn 200ms var(--ease-out) both}
-    @keyframes menuIn{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
-    .language-option{display:flex;align-items:center;padding:11px 12px;border-radius:10px;color:rgba(248,250,245,.7);transition:background .2s,color .2s}
-    .language-option:hover{color:#fff;background:rgba(255,255,255,.06)}
-    .language-option[aria-current="true"]{color:var(--brand);background:rgba(150,255,0,.08);font-weight:600}
-
-    /* ── HERO ── */
-    .main-content{position:relative;z-index:10;padding-bottom:60px}
-    /* Updated background with slight blur */
-    .hero{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;perspective:1000px;background-color:#000;overflow:hidden;}
-    .hero::before{content:'';position:absolute;top:-20px;right:-20px;bottom:-20px;left:-20px;background:url('./assets/images/hero_section_background.png') center/cover no-repeat;filter:blur(8px);transform:scale(1.05);z-index:0;pointer-events:none;}
-    .hero-content{position:relative;z-index:1;will-change:transform,opacity;transform-style:preserve-3d;padding:0 2rem}
-    .hero h1{
-      font-size:clamp(2.2rem, 5vw, 5.5rem);font-weight:900;line-height:1.25;
-      letter-spacing:-.04em;margin-bottom:1.5rem;
-      background:linear-gradient(180deg,#FFF 20%,rgba(255,255,255,.65) 100%);
-      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-    }
-    .hero h1 span.brand{color:var(--brand);-webkit-background-clip:unset;-webkit-text-fill-color:var(--brand);text-shadow:0 0 40px rgba(150,255,0,.5)}
-    .hero p{font-size:clamp(1.1rem,2vw,1.4rem);color:var(--muted);max-width:700px;margin:0 auto 3.5rem;line-height:1.6;word-break:keep-all}
-    .play-badge{display:inline-block;transition:transform .3s var(--ease-out),filter .3s}
-    .play-badge img{height:54px;width:auto;object-fit:contain}
-    .play-badge:hover{transform:translateY(-4px) scale(1.02);filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
-
-    /* ── SCROLL INDICATOR (SIMPLIFIED) ── */
-    .scroll-indicator{
-      position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
-      z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;
-      text-decoration:none;color:rgba(248,250,245,.7);font-size:13px;font-weight:600;
-      letter-spacing:-.01em;transition:color .3s,opacity .3s,transform .3s;
-      cursor:pointer;user-select:none;will-change:transform,opacity;
-    }
-    .scroll-indicator:hover{color:#fff;transform:translateX(-50%) translateY(3px)}
-    .scroll-indicator:hover .scroll-chevron{color:#fff; filter:drop-shadow(0 0 8px rgba(150,255,0,.4))}
-    .scroll-chevron{
-      color:var(--brand);animation:scrollChevron 1.8s ease-in-out infinite;
-      transition:color .3s, filter .3s;
-    }
-    @keyframes scrollChevron{
-      0%,100%{transform:translateY(0);opacity:.6}
-      50%{transform:translateY(4px);opacity:1}
-    }
-    @media(max-width:480px){
-      .scroll-indicator{bottom:18px;gap:4px;font-size:12px}
-    }
-
-    /* ── STICKY MOCKUP ── */
-    .features-mockup-section{position:relative;z-index:10;width:100%;height:800vh;background:#000}
-    .mockup-sticky-wrapper{position:sticky;top:0;left:0;width:100%;height:100vh;display:flex;justify-content:center;align-items:center;overflow:hidden}
-
-    /* ── FEATURE BACKGROUNDS ── */
-    .feature-backgrounds{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;background:#111214}
-    .feature-bg{
-      position:absolute;inset:0;width:100%;height:100%;overflow:hidden;
-      opacity:0;visibility:hidden;background:#111214;
-      transition:opacity .58s var(--ease),visibility .58s var(--ease);
-      isolation:isolate;
-    }
-    .feature-bg.is-active{opacity:1;visibility:visible}
-
-    /* ═══════════════════════════════════════════════
-       PHONE MOCKUP
-    ═══════════════════════════════════════════════ */
-    .phone-mockup{
-      position:relative;width:100%;height:85vh;max-height:844px;
-      z-index:10;background:transparent;overflow:hidden;
-      border-radius:44px;border:14px solid rgba(255,255,255,.15);
-      box-shadow:0 40px 100px rgba(0,0,0,.8),inset 0 0 20px rgba(150,255,0,.05);
-    }
-    @media(min-width:768px){.phone-mockup{width:390px}}
-    @media(max-width:500px){.phone-mockup{width:100vw;height:100vh;max-height:none;border-radius:0;border:none}}
-    .mockup-track{position:absolute;top:0;left:0;width:100%;height:800%;transition:transform .8s cubic-bezier(.2,1,.2,1);will-change:transform}
-    .snap-section{width:100%;height:12.5%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:transparent}
-    .snap-video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
-    .video-overlay{display:none}
-    .snap-content{position:relative;z-index:5;padding:0 24px 48px;width:100%;opacity:0;transform:translateY(30px);transition:opacity .6s var(--ease-out) .3s,transform .6s var(--ease-out) .3s}
-    .snap-section.is-active .snap-content{opacity:1;transform:translateY(0)}
-    .snap-content h2{font-size:2rem;font-weight:800;line-height:1.25;margin-bottom:12px;text-shadow:0 2px 20px rgba(0,0,0,.9);letter-spacing:-.02em}
-    .snap-content h2 span{color:var(--brand)}
-    .snap-content p{font-size:1.05rem;color:rgba(255,255,255,.9);line-height:1.6;text-shadow:0 2px 10px rgba(0,0,0,.8);font-weight:400;word-break:keep-all}
-    .progress-bar-container{position:absolute;bottom:0;left:0;width:100%;height:4px;background:rgba(255,255,255,.1);z-index:100}
-    .progress-bar-fill{height:100%;width:0%;background:#fff;box-shadow:0 0 15px rgba(255,255,255,.8);transition:width .1s linear}
-
-    /* ═══════════════════════════════════════════════
-       GRID / CTA / FOOTER
-    ═══════════════════════════════════════════════ */
-    .grid-section{position:relative;padding:15vh 2rem 5vh;z-index:10;background:#000}
-    .grid-header{text-align:center;margin-bottom:4rem}
-    .grid-header h2{font-size:clamp(2rem,4vw,3rem);font-weight:800;line-height:1.2;margin-bottom:1rem;letter-spacing:-.03em}
-    .grid-header h2 span{color:var(--brand)}
-    .grid-header p{font-size:1.1rem;color:var(--muted)}
-    .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;max-width:1100px;margin:0 auto}
-    .grid-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:20px;padding:2rem;transition:transform .3s,background .3s,border-color .3s}
-    .grid-card:hover{transform:translateY(-5px);background:rgba(255,255,255,.06);border-color:rgba(150,255,0,.3)}
-    .grid-card h3{font-size:1.2rem;font-weight:700;margin-bottom:.5rem;color:#fff}
-    .grid-card p{font-size:.95rem;color:rgba(255,255,255,.6);line-height:1.5;word-break:keep-all}
-
-    .cta-section{position:relative;padding:15vh 2rem 20vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;background:#000}
-    .cta-glow{position:absolute;top:50%;left:50%;width:50vw;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(150,255,0,.1) 0%,rgba(0,240,255,.05) 30%,transparent 70%);filter:blur(80px);z-index:-1;pointer-events:none}
-    .cta-section h2{font-size:clamp(2.2rem,5vw,3.5rem);margin-bottom:2rem;line-height:1.3;color:var(--ink);font-weight:800;letter-spacing:-.03em}
-    .download-badges{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
-
-    .footer{padding:6rem 2rem 2rem;background:#000;position:relative;z-index:10;border-top:1px solid rgba(255,255,255,.03)}
-    .footer-container{max-width:1100px;margin:0 auto}
-    .footer-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3rem;margin-bottom:5rem}
-    .footer-brand h2{font-size:2.2rem;color:var(--ink);margin:0;font-weight:900;letter-spacing:-1px}
-    .footer-links-grid{display:flex;flex-wrap:wrap;gap:4rem}
-    .footer-col{min-width:150px}
-    .footer-col h3{font-size:1rem;color:#fff;margin-bottom:1.8rem;font-weight:700;letter-spacing:.02em}
-    .footer-col ul{list-style:none;padding:0;margin:0}
-    .footer-col li{margin-bottom:1.1rem}
-    .footer-col a{color:rgba(255,255,255,.55);font-size:.95rem;transition:color .2s}
-    .footer-col a:hover{color:#fff}
-    .footer-bottom{border-top:1px solid rgba(255,255,255,.03);padding-top:2.5rem}
-    .company-info{font-size:.88rem;color:rgba(255,255,255,.45);line-height:1.9;word-break:keep-all;font-weight:300}
-    @media(max-width:768px){.footer-top{flex-direction:column;gap:4rem}.footer-links-grid{gap:3rem;flex-direction:column}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}}
-  
-
-    /* ==========================================================
-       EDITORIAL PRODUCT FILM · restrained art direction
-       One deliberate reaction per feature. No ambient looping.
-    ========================================================== */
-    :root{
-      --studio:#111214;
-      --paper:#ece8df;
-      --subtle:rgba(236,232,223,.58);
-      --line:rgba(236,232,223,.12);
-    }
-
-    body{background:var(--studio)}
-    .main-content{padding-bottom:0}
-    .hero{background:#0f1012}
-    .hero::before{
-      filter:blur(2px) saturate(.72) brightness(.5);
-      transform:scale(1.015);opacity:.72;
-    }
-    .hero::after{
-      content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-      background:linear-gradient(180deg,rgba(15,16,18,.16),rgba(15,16,18,.52));
-    }
-    .hero h1{color:var(--paper);background:none;-webkit-text-fill-color:currentColor}
-    .hero h1 span.brand{color:var(--brand);text-shadow:none}
-    .play-badge:hover{transform:translateY(-2px);filter:none}
-    .scroll-chevron{animation:none}
-
-    .features-mockup-section{background:var(--studio)}
-    .mockup-sticky-wrapper{background:var(--studio)}
-    .mockup-sticky-wrapper::after{
-      content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-      background:linear-gradient(180deg,rgba(17,18,20,.44),transparent 13%,transparent 84%,rgba(17,18,20,.48));
-    }
-    .feature-backgrounds::after{
-      content:"";position:absolute;inset:0;z-index:40;pointer-events:none;opacity:.032;
-      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      mix-blend-mode:soft-light;
-    }
-    .feature-bg::before{
-      content:"";position:absolute;inset:clamp(18px,3vw,48px);z-index:30;pointer-events:none;
-      border:1px solid rgba(236,232,223,.075);
-    }
-
-    .scene-meta{
-      position:absolute;left:clamp(24px,5vw,76px);top:clamp(88px,13vh,142px);z-index:34;
-      display:grid;gap:9px;max-width:min(29vw,360px);pointer-events:none;
-    }
-    .scene-kicker{font:600 10px/1 'Inter',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--accent,var(--brand))}
-    .scene-meta h3{font:800 clamp(30px,3.4vw,54px)/.94 'Outfit',sans-serif;letter-spacing:-.055em;color:var(--paper)}
-    .scene-meta p{font:500 clamp(10px,.95vw,13px)/1.55 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(236,232,223,.48)}
-    .scene-note{
-      position:absolute;right:clamp(26px,5vw,76px);bottom:clamp(28px,8vh,76px);z-index:34;
-      font:600 9px/1 'Inter',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(236,232,223,.44);
-    }
-    .scene-note::before{content:"";display:inline-block;width:26px;height:1px;margin:0 9px 3px 0;background:var(--accent,var(--brand));opacity:.7}
-
-    /* 01 · EFFECTS — one frame, three distinct looks */
-    .bg-effect-editorial{--accent:#c89870;background:#121316}
-    .effect-variations{
-      position:absolute;left:7%;right:7%;top:16%;bottom:16%;z-index:3;
-      display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:clamp(12px,1.7vw,24px);align-items:end;
-    }
-    .effect-card{
-      position:relative;min-height:44vh;max-height:500px;border-radius:24px;overflow:hidden;
-      border:1px solid rgba(236,232,223,.14);background:#191c22;box-shadow:0 22px 56px rgba(0,0,0,.24);
-      opacity:0;transform:translateY(30px) scale(.985);
-    }
-    .effect-card.look-original{min-height:48vh}
-    .effect-preview{
-      position:absolute;inset:0;
-      background:
-        linear-gradient(180deg,rgba(255,255,255,.06),transparent 24%,transparent 78%,rgba(0,0,0,.18)),
-        radial-gradient(circle at 66% 26%,rgba(241,201,166,.24),transparent 26%),
-        linear-gradient(135deg,#5e6773 0%,#3e464f 26%,#232831 56%,#16191f 100%);
-    }
-    .effect-preview::before{
-      content:"";position:absolute;left:12%;right:12%;top:14%;bottom:14%;border-radius:18px;
-      background:
-        linear-gradient(180deg,rgba(236,232,223,.14),rgba(236,232,223,.03) 18%,transparent 19%),
-        linear-gradient(124deg,rgba(236,232,223,.16),rgba(236,232,223,.02) 42%,rgba(17,18,20,.04) 42%,rgba(17,18,20,.08) 100%),
-        radial-gradient(circle at 22% 26%,rgba(236,232,223,.44) 0 3%,transparent 4%),
-        radial-gradient(circle at 48% 38%,rgba(236,232,223,.14) 0 12%,transparent 13%);
-      opacity:.88;
-    }
-    .look-blur .effect-preview{filter:blur(6px) saturate(.78) brightness(1.08);transform:scale(1.05)}
-    .look-original .effect-preview{background:
-        linear-gradient(180deg,rgba(255,255,255,.08),transparent 22%,transparent 78%,rgba(0,0,0,.16)),
-        radial-gradient(circle at 66% 26%,rgba(241,201,166,.20),transparent 24%),
-        linear-gradient(135deg,#66717c 0%,#4a5561 26%,#2e353e 56%,#191d24 100%)}
-    .look-vhs .effect-preview::after{
-      content:"";position:absolute;inset:0;
-      background:
-        linear-gradient(90deg,rgba(0,230,255,.08),transparent 30%,transparent 66%,rgba(255,98,120,.10)),
-        repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0 2px,transparent 2px 5px);
-      mix-blend-mode:screen;opacity:.85;
-    }
-    .effect-label,.effect-badge{
-      position:absolute;left:16px;z-index:2;padding:8px 10px;border-radius:999px;
-      font:600 8px/1 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;
-      color:rgba(236,232,223,.78);background:rgba(17,18,20,.46);border:1px solid rgba(236,232,223,.14);
-      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    }
-    .effect-label{bottom:16px}
-    .effect-badge{top:16px;left:auto;right:16px;color:#141416;background:rgba(236,232,223,.82)}
-    .bg-effect-editorial.is-active .look-blur{animation:effectPanelIn .82s var(--ease) both}
-    .bg-effect-editorial.is-active .look-original{animation:effectPanelCenter .92s var(--ease) .08s both}
-    .bg-effect-editorial.is-active .look-vhs{animation:effectPanelIn .82s var(--ease) .16s both}
-    @keyframes effectPanelIn{from{opacity:0;transform:translateY(30px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes effectPanelCenter{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:translateY(-10px) scale(1.02)}}
-
-    /* 02 · FILTERS — previews pick the mood */
-    .bg-filter-editorial{--accent:#d9a368;background:#111416}
-    .filter-glow{
-      position:absolute;left:34%;top:20%;width:min(38vw,460px);height:56%;z-index:1;border-radius:28px;
-      background:linear-gradient(140deg,rgba(217,163,104,.30),rgba(161,118,82,.12) 48%,transparent 78%);
-      opacity:0;
-    }
-    .filter-sheet{
-      position:absolute;right:7%;top:17%;width:min(34vw,420px);z-index:4;
-      display:grid;gap:12px;
-    }
-    .filter-item{
-      position:relative;display:grid;grid-template-columns:34px 1fr 94px;align-items:center;gap:14px;
-      padding:14px 16px;border-radius:18px;border:1px solid rgba(236,232,223,.12);
-      background:rgba(236,232,223,.035);box-shadow:0 18px 42px rgba(0,0,0,.18);
-      opacity:0;transform:translateY(18px);
-    }
-    .filter-index{font:700 10px/1 'Inter',sans-serif;letter-spacing:.14em;color:rgba(236,232,223,.42)}
-    .filter-copy strong{display:block;font:700 14px/1.1 'Outfit',sans-serif;letter-spacing:-.02em;color:var(--paper)}
-    .filter-copy span{display:block;margin-top:4px;font:600 8px/1 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(236,232,223,.42)}
-    .filter-thumb{
-      height:56px;border-radius:12px;border:1px solid rgba(236,232,223,.10);overflow:hidden;
-      background:
-        linear-gradient(180deg,rgba(255,255,255,.06),transparent 30%,transparent 78%,rgba(0,0,0,.18)),
-        radial-gradient(circle at 64% 26%,rgba(236,232,223,.28),transparent 24%),
-        linear-gradient(135deg,#5f6772 0%,#3f4752 28%,#22272f 60%,#171b21 100%);
-    }
-    .item-warm .filter-thumb{background:
-        linear-gradient(180deg,rgba(255,255,255,.05),transparent 30%,transparent 78%,rgba(0,0,0,.18)),
-        radial-gradient(circle at 64% 26%,rgba(255,213,172,.28),transparent 24%),
-        linear-gradient(135deg,#90715e 0%,#705346 28%,#312621 60%,#171716 100%)}
-    .item-film .filter-thumb{background:
-        linear-gradient(180deg,rgba(255,255,255,.05),transparent 30%,transparent 78%,rgba(0,0,0,.18)),
-        radial-gradient(circle at 64% 26%,rgba(219,178,119,.26),transparent 24%),
-        linear-gradient(135deg,#847660 0%,#6f6657 28%,#2e2b25 60%,#171816 100%)}
-    .item-mono .filter-thumb{background:
-        linear-gradient(180deg,rgba(255,255,255,.04),transparent 30%,transparent 78%,rgba(0,0,0,.18)),
-        radial-gradient(circle at 64% 26%,rgba(236,232,223,.18),transparent 24%),
-        linear-gradient(135deg,#71747a 0%,#565a62 28%,#2c3036 60%,#17191e 100%);filter:saturate(.05) contrast(1.05)}
-    .filter-item.is-selected{border-color:rgba(217,163,104,.38);background:rgba(217,163,104,.08);box-shadow:0 22px 58px rgba(0,0,0,.22)}
-    .filter-item.is-selected::after{content:"Selected";position:absolute;right:116px;top:15px;font:700 8px/1 'Inter';letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
-    .bg-filter-editorial.is-active .filter-glow{animation:filterGlowIn .9s var(--ease) both}
-    .bg-filter-editorial.is-active .filter-item{animation:filterItemIn .68s var(--ease) both}
-    .bg-filter-editorial.is-active .item-warm{animation-delay:.08s}
-    .bg-filter-editorial.is-active .item-film{animation-delay:.16s}
-    .bg-filter-editorial.is-active .item-mono{animation-delay:.24s}
-    .bg-filter-editorial.is-active .item-film.is-selected{animation:filterSelected .78s var(--ease) .16s both}
-    @keyframes filterGlowIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
-    @keyframes filterItemIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-    @keyframes filterSelected{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateX(-10px) scale(1.02)}}
-
-    /* 03 · AUTO CAPTION — speech becomes timed clips */
-    .bg-caption-editorial{--accent:#cfe96a;background:#111412}
-    .caption-timeline{
-      position:absolute;left:7%;right:7%;bottom:23%;z-index:4;padding-top:30px;
-    }
-    .caption-ticks{display:flex;justify-content:space-between;font:600 9px/1 'Inter',sans-serif;letter-spacing:.18em;color:rgba(236,232,223,.36)}
-    .caption-line{position:absolute;left:0;right:0;top:20px;height:1px;background:rgba(236,232,223,.16)}
-    .caption-playhead{position:absolute;top:8px;bottom:-16px;left:0;width:1px;background:var(--accent);opacity:0}
-    .caption-clips{display:flex;gap:10px;margin-top:24px;align-items:center}
-    .caption-clip{
-      padding:14px 18px;border-radius:14px;border:1px solid rgba(236,232,223,.12);
-      background:rgba(236,232,223,.035);font:700 clamp(14px,1.3vw,20px)/1 'Outfit',sans-serif;
-      letter-spacing:-.02em;color:rgba(236,232,223,.62);opacity:0;transform:translateY(14px) scale(.98);
-      white-space:nowrap;
-    }
-    .caption-clip.is-current{background:rgba(207,233,106,.12);border-color:rgba(207,233,106,.32);color:var(--accent)}
-    .caption-status{margin-top:12px;font:600 8px/1 'Inter',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(236,232,223,.42)}
-    .bg-caption-editorial.is-active .caption-playhead{animation:playheadSweep 1.35s var(--ease) .12s both}
-    .bg-caption-editorial.is-active .clip-one{animation:captionClipIn .42s var(--ease) .14s both}
-    .bg-caption-editorial.is-active .clip-two{animation:captionClipIn .42s var(--ease) .44s both}
-    .bg-caption-editorial.is-active .clip-three{animation:captionClipFocus .48s var(--ease) .74s both}
-    @keyframes playheadSweep{from{left:0%;opacity:.15}to{left:73%;opacity:1}}
-    @keyframes captionClipIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-    @keyframes captionClipFocus{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(-2px)}}
-
-    /* 04 · MOTION TRACKING — one point, one real path */
-    .bg-motion-editorial{--accent:#76d4b0;background:#101514}
-    .tracking-path{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible}
-    .tracking-path path{fill:none;stroke:rgba(118,212,176,.42);stroke-width:1.4;stroke-dasharray:8 11;stroke-linecap:round;stroke-dashoffset:700}
-    .tracking-dot{
-      position:absolute;left:0;top:0;z-index:5;width:13px;height:13px;border-radius:50%;background:var(--accent);
-      box-shadow:0 0 0 7px rgba(118,212,176,.10);
-      offset-path:path('M 80 620 C 280 560 250 160 510 250 C 760 340 770 110 1040 210');
-      offset-distance:0%;
-    }
-    .tracking-dot::after{content:"";position:absolute;inset:-13px;border:1px solid rgba(118,212,176,.35);border-radius:50%}
-    .bg-motion-editorial.is-active .tracking-path path{animation:pathDraw 1.25s var(--ease) both}
-    .bg-motion-editorial.is-active .tracking-dot{animation:pointTrack 1.25s var(--ease) both}
-    @keyframes pathDraw{to{stroke-dashoffset:0}}
-    @keyframes pointTrack{to{offset-distance:100%}}
-
-    /* 05 · BACKGROUND REMOVAL — backdrop studio */
-    .bg-removal-editorial{--accent:#8fb0d8;background:#121418}
-    .backdrop-stack{
-      position:absolute;right:7%;top:15%;width:min(34vw,420px);height:70%;z-index:4;
-    }
-    .backdrop-layer{
-      position:absolute;inset:0;border-radius:24px;border:1px solid rgba(236,232,223,.12);overflow:hidden;
-      box-shadow:0 22px 56px rgba(0,0,0,.24);opacity:0;
-    }
-    .backdrop-layer span,.subject-window span{
-      position:absolute;left:16px;bottom:16px;font:600 8px/1 'Inter',sans-serif;letter-spacing:.16em;
-      text-transform:uppercase;color:rgba(236,232,223,.56)
-    }
-    .backdrop-layer.original{
-      background:
-        linear-gradient(180deg,rgba(255,255,255,.04),transparent 24%,transparent 78%,rgba(0,0,0,.18)),
-        radial-gradient(circle at 68% 28%,rgba(236,232,223,.10),transparent 18%),
-        linear-gradient(135deg,#4c5968 0%,#323b45 30%,#20242b 70%,#171a1f 100%);
-      z-index:1;
-    }
-    .backdrop-layer.transparent{
-      inset:5% 8%;background:
-        linear-gradient(45deg,rgba(236,232,223,.05) 25%,transparent 25%,transparent 50%,rgba(236,232,223,.05) 50%,rgba(236,232,223,.05) 75%,transparent 75%,transparent 100%) 0 0/24px 24px,
-        #14181d;
-      border-style:dashed;z-index:2;
-    }
-    .backdrop-layer.fresh{
-      background:
-        linear-gradient(180deg,rgba(255,255,255,.06),transparent 24%,transparent 78%,rgba(0,0,0,.16)),
-        radial-gradient(circle at 22% 24%,rgba(139,176,216,.22),transparent 22%),
-        linear-gradient(135deg,#d9e0ea 0%,#b7c6d8 36%,#8aa3c3 100%);
-      transform:translateX(26%);z-index:3;
-    }
-    .subject-window{
-      position:absolute;left:50%;top:50%;width:35%;height:64%;transform:translate(-50%,-50%);
-      border-radius:180px 180px 42px 42px;border:1px solid rgba(236,232,223,.18);
-      background:linear-gradient(180deg,rgba(236,232,223,.18),rgba(236,232,223,.03));
-      box-shadow:0 18px 44px rgba(0,0,0,.18);z-index:5;opacity:0;
-    }
-    .backdrop-swatches{position:absolute;left:2px;bottom:-38px;display:flex;gap:10px;z-index:6}
-    .backdrop-swatches i{display:block;width:22px;height:22px;border-radius:50%;border:1px solid rgba(236,232,223,.12)}
-    .backdrop-swatches i:nth-child(1){background:#20242b}.backdrop-swatches i:nth-child(2){background:#d9e0ea}.backdrop-swatches i:nth-child(3){background:#8aa3c3}
-    .bg-removal-editorial.is-active .backdrop-layer.original{animation:originalDrop .9s var(--ease) .05s both}
-    .bg-removal-editorial.is-active .backdrop-layer.transparent{animation:transparentPeek .6s var(--ease) .32s both}
-    .bg-removal-editorial.is-active .backdrop-layer.fresh{animation:freshSlide .95s var(--ease) .18s both}
-    .bg-removal-editorial.is-active .subject-window{animation:subjectHold .78s var(--ease) both}
-    @keyframes originalDrop{from{opacity:1;transform:none}to{opacity:.65;transform:translateY(42px)}}
-    @keyframes transparentPeek{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
-    @keyframes freshSlide{from{opacity:0;transform:translateX(26%)}to{opacity:1;transform:translateX(0)}}
-    @keyframes subjectHold{from{opacity:0;transform:translate(-50%,-50%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-
-    /* 06 · TEXT — one editorial statement */
-    .bg-text-editorial{--accent:#e68168;background:#151210}
-    .editorial-statement{
-      position:absolute;left:-2%;right:-2%;top:50%;z-index:2;transform:translateY(-50%);
-      font:900 clamp(82px,15vw,228px)/.75 'Outfit',sans-serif;letter-spacing:-.09em;text-transform:uppercase;
-      color:var(--paper);white-space:nowrap;
-    }
-    .editorial-statement .outline{color:transparent;-webkit-text-stroke:1px rgba(236,232,223,.36)}
-    .editorial-statement .accent{color:var(--accent)}
-    .bg-text-editorial.is-active .editorial-statement{animation:typeSet 1s var(--ease) both}
-    @keyframes typeSet{from{opacity:0;letter-spacing:-.16em;transform:translateY(-46%) scaleX(.88)}to{opacity:1;letter-spacing:-.09em;transform:translateY(-50%) scaleX(1)}}
-
-    /* 07 · STICKERS — three placed decals, then still */
-    .bg-sticker-editorial{--accent:#e0c862;background:#141318}
-    .decal{
-      position:absolute;z-index:4;display:grid;place-items:center;border:1px solid rgba(20,20,20,.22);
-      box-shadow:0 18px 42px rgba(0,0,0,.28);color:#171717;background:var(--fill);
-      font:900 clamp(20px,3vw,44px)/1 'Outfit',sans-serif;transform:translateY(40px) rotate(var(--r));opacity:0;
-    }
-    .decal-one{left:7%;top:25%;width:clamp(76px,9vw,128px);aspect-ratio:1;border-radius:50%;--fill:#e0c862;--r:-9deg}
-    .decal-two{right:-22px;top:21%;width:clamp(112px,14vw,188px);height:clamp(66px,8vw,108px);border-radius:18px;--fill:#d88b9f;--r:7deg}
-    .decal-three{left:12%;bottom:12%;width:clamp(120px,14vw,196px);height:clamp(58px,7vw,94px);border-radius:999px;--fill:#8cb8d5;--r:5deg;font-size:clamp(17px,2vw,28px);letter-spacing:.03em}
-    .bg-sticker-editorial.is-active .decal{animation:decalPlace .7s var(--ease) both}
-    .bg-sticker-editorial.is-active .decal-two{animation-delay:.15s}
-    .bg-sticker-editorial.is-active .decal-three{animation-delay:.3s}
-    @keyframes decalPlace{from{opacity:0;transform:translateY(40px) rotate(var(--r)) scale(.92)}to{opacity:1;transform:translateY(0) rotate(var(--r)) scale(1)}}
-
-    /* 08 · TRANSITIONS — the content itself becomes the wipe */
-    .bg-transition-editorial{--accent:#96ff00;background:#101211}
-    .transition-slab{
-      position:absolute;inset:-6% -18%;z-index:3;background:var(--accent);transform:translateX(-112%) skewX(-10deg);
-      display:flex;align-items:center;justify-content:center;overflow:hidden;
-    }
-    .transition-slab span{font:900 clamp(90px,17vw,260px)/.8 'Outfit';letter-spacing:-.08em;color:#111214;white-space:nowrap;text-transform:uppercase;transform:skewX(10deg)}
-    .transition-frame{position:absolute;inset:11%;z-index:2;border:1px solid rgba(236,232,223,.12)}
-    .bg-transition-editorial.is-active .transition-slab{animation:contentWipe 1.15s cubic-bezier(.76,0,.24,1) both}
-    @keyframes contentWipe{0%{transform:translateX(-112%) skewX(-10deg)}72%{transform:translateX(18%) skewX(-10deg)}100%{transform:translateX(8%) skewX(-10deg)}}
-
-    /* PHONE — deliberate asymmetry by scene */
-    .phone-mockup{
-      width:min(390px,34vw);height:min(82vh,844px);max-height:844px;
-      border:9px solid rgba(236,232,223,.13);border-radius:42px;background:transparent;
-      box-shadow:0 36px 88px rgba(0,0,0,.58),0 0 0 1px rgba(236,232,223,.07);
-      z-index:12;transition:transform .72s var(--ease),box-shadow .4s ease;
-    }
-    .phone-mockup::before{content:none;display:none}
-    #featuresSection[data-scene="0"] .phone-mockup{transform:translateX(4vw)}
-    #featuresSection[data-scene="1"] .phone-mockup{transform:translateX(-4.5vw)}
-    #featuresSection[data-scene="2"] .phone-mockup{transform:translateX(0)}
-    #featuresSection[data-scene="3"] .phone-mockup{transform:translateX(5vw)}
-    #featuresSection[data-scene="4"] .phone-mockup{transform:translateX(-5vw)}
-    #featuresSection[data-scene="5"] .phone-mockup{transform:translateX(4vw)}
-    #featuresSection[data-scene="6"] .phone-mockup{transform:translateX(0)}
-    #featuresSection[data-scene="7"] .phone-mockup{transform:translateX(0)}
-    .snap-content{padding:0 24px 42px}
-    .snap-content h2{font-size:clamp(1.55rem,2.2vw,2rem)}
-    .snap-content h2 span{color:var(--brand)}
-    .snap-content p{font-size:clamp(.86rem,1vw,1.02rem)}
-    .snap-section::after{
-      content:attr(data-feature);position:absolute;right:14px;top:16px;z-index:6;
-      padding:7px 9px;border:1px solid rgba(236,232,223,.14);border-radius:999px;background:rgba(0,0,0,.30);
-      font:600 8px/1 'Inter';letter-spacing:.14em;color:rgba(236,232,223,.62);text-transform:uppercase;
-    }
-    .progress-bar-fill{background:var(--brand);box-shadow:none}
-
-    /* Quiet supporting sections */
-    .grid-section,.cta-section,.footer{background:var(--studio)}
-    .grid-card{border-radius:14px;background:rgba(236,232,223,.025);border-color:rgba(236,232,223,.08)}
-    .grid-card:hover{transform:translateY(-3px);background:rgba(236,232,223,.045);border-color:rgba(150,255,0,.22)}
-    .cta-glow{display:none}
-    .footer{border-top-color:rgba(236,232,223,.07)}
-
-    @media(max-width:900px){
-      .scene-meta{left:24px;top:88px;max-width:26vw}.scene-meta p{display:none}.scene-note{display:none}
-      .phone-mockup{width:min(360px,48vw)}
-      .effect-variations{left:5%;right:5%;gap:10px}
-      .filter-sheet{right:5%;width:min(39vw,360px)}
-      .caption-timeline{left:6%;right:6%;bottom:24%}
-      .backdrop-stack{right:5%;width:min(39vw,360px)}
-      .editorial-statement{font-size:clamp(68px,14vw,146px)}
-    }
-    @media(max-width:600px){
-      .topbar{padding-top:max(15px,env(safe-area-inset-top));padding-left:18px;padding-right:18px}.topbar-title{font-size:1rem}.topbar-logo{width:28px;height:28px}
-      .phone-mockup{width:min(74vw,330px);height:min(72svh,700px);max-height:700px;border-width:7px;border-radius:34px}
-      #featuresSection[data-scene] .phone-mockup{transform:translateX(0)}
-      .scene-meta{left:18px;top:auto;bottom:20px;max-width:34vw}.scene-meta h3{font-size:21px}.scene-kicker{font-size:8px}.scene-note{display:none}
-      .effect-variations{left:6%;right:6%;top:20%;bottom:28%;gap:8px}
-      .effect-card{min-height:31vh;border-radius:18px}.effect-card.look-original{min-height:34vh}
-      .effect-label,.effect-badge{padding:6px 8px;font-size:7px}
-      .filter-glow{display:none}.filter-sheet{left:8%;right:8%;top:33%;width:auto;gap:10px}
-      .filter-item{grid-template-columns:28px 1fr 72px;padding:12px 13px;gap:10px}.filter-thumb{height:46px}.filter-item.is-selected::after{display:none}
-      .caption-timeline{left:5%;right:5%;bottom:24%}.caption-playhead{display:none}.caption-clips{flex-wrap:wrap;gap:8px}.caption-clip{padding:12px 14px;font-size:14px}.caption-status{margin-top:10px}
-      .tracking-dot{offset-path:path('M 20 560 C 120 510 130 150 300 230 C 430 300 480 150 620 210')}
-      .backdrop-stack{left:50%;right:auto;top:27%;width:min(74vw,320px);height:54%;transform:translateX(-50%)}
-      .backdrop-swatches{bottom:-32px}.subject-window{width:38%}
-      .editorial-statement{font-size:74px;left:-12%}.decal-two{right:-52px}.transition-slab span{font-size:92px}
-      .snap-content{padding:0 18px 32px}.snap-content h2{font-size:1.42rem;margin-bottom:8px}.snap-content p{font-size:.84rem;line-height:1.5}.snap-section::after{top:12px;right:10px}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .feature-bg *{animation-duration:.001ms!important;animation-delay:0s!important}
-      .phone-mockup{transition:none!important}
-    }
-
-
-
-    /* ==========================================================
-       EDITORIAL TRANSFORMATION · unified art direction
-       Effects = distortion · Filters = mood · Removal = separation
-    ========================================================== */
-
-    /* 01 · EFFECTS — energy transforms one clear subject */
-    .bg-effect-editorial{
-      --accent:#a8ff4f;
-      background:
-        radial-gradient(circle at 78% 38%,rgba(111,62,170,.24),transparent 34%),
-        radial-gradient(circle at 60% 74%,rgba(0,207,226,.10),transparent 30%),
-        linear-gradient(145deg,#111118 0%,#15131d 48%,#101316 100%);
-    }
-    .bg-effect-editorial .scene-meta{max-width:min(27vw,340px)}
-    .effect-canvas{position:absolute;inset:0;z-index:3;overflow:hidden;isolation:isolate}
-    .effect-canvas::before{
-      content:"";position:absolute;right:-7%;top:8%;width:min(60vw,820px);aspect-ratio:1;border-radius:50%;
-      border:1px solid rgba(236,232,223,.08);box-shadow:inset 0 0 90px rgba(161,93,255,.04);
-      opacity:.85;transform:scale(.84);
-    }
-    .effect-canvas::after{
-      content:"";position:absolute;right:4%;top:18%;width:min(44vw,600px);height:62%;border-radius:46% 54% 58% 42%;
-      background:radial-gradient(circle at 52% 44%,rgba(165,93,255,.14),rgba(0,221,255,.035) 43%,transparent 72%);
-      filter:blur(18px);opacity:0;
-    }
-    .effect-orbit{
-      position:absolute;right:9%;top:18%;width:min(41vw,560px);aspect-ratio:1;border-radius:50%;
-      border:1px solid rgba(164,102,255,.20);opacity:0;transform:rotate(-10deg) scale(.74);
-    }
-    .effect-orbit::before,.effect-orbit::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(53,229,255,.14)}
-    .effect-orbit::before{inset:11% -4%;transform:rotate(19deg)}
-    .effect-orbit::after{inset:25% 9%;border-color:rgba(168,255,79,.13);transform:rotate(-24deg)}
-    .effect-slice{
-      position:absolute;right:7%;z-index:8;height:clamp(18px,3vw,44px);border-radius:999px;
-      border:1px solid rgba(255,255,255,.11);background:linear-gradient(90deg,rgba(42,226,255,.16),rgba(190,91,255,.20),rgba(168,255,79,.10));
-      box-shadow:0 12px 40px rgba(0,0,0,.22);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
-      opacity:0;transform:translateX(70px) skewX(-9deg);
-    }
-    .effect-slice-one{top:31%;width:min(39vw,520px)}
-    .effect-slice-two{top:49%;right:2%;width:min(31vw,430px);height:clamp(12px,2vw,28px)}
-    .effect-slice-three{top:65%;right:12%;width:min(27vw,360px);height:clamp(9px,1.4vw,19px)}
-    .effect-wave{
-      position:absolute;right:-2%;top:14%;width:min(55vw,760px);height:70%;opacity:0;
-      background:repeating-radial-gradient(ellipse at 56% 48%,transparent 0 24px,rgba(236,232,223,.045) 25px 26px,transparent 27px 49px);
-      mask-image:linear-gradient(90deg,transparent 6%,#000 38%,#000 78%,transparent 100%);
-      -webkit-mask-image:linear-gradient(90deg,transparent 6%,#000 38%,#000 78%,transparent 100%);
-      transform:scale(.8);
-    }
-    .bg-effect-editorial.is-active .effect-canvas::after{animation:effectAuraIn 1s var(--ease) both}
-    .bg-effect-editorial.is-active .effect-orbit{animation:effectOrbitIn 1.1s var(--ease) .05s both}
-    .bg-effect-editorial.is-active .effect-wave{animation:effectWaveIn 1.1s var(--ease) .12s both}
-    .bg-effect-editorial.is-active .effect-slice{animation:effectSliceIn .74s var(--ease) both}
-    .bg-effect-editorial.is-active .effect-slice-two{animation-delay:.10s}
-    .bg-effect-editorial.is-active .effect-slice-three{animation-delay:.18s}
-    @keyframes effectAuraIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
-    @keyframes effectSubjectIn{from{opacity:0;transform:translateY(34px) scale(.95)}to{opacity:1;transform:none}}
-    @keyframes effectEchoCyan{from{opacity:0;transform:translate(0,28px) scale(.96)}to{opacity:.22;transform:translate(-22px,-4px) scale(1.015)}}
-    @keyframes effectEchoMagenta{from{opacity:0;transform:translate(0,24px) scale(.96)}to{opacity:.19;transform:translate(24px,9px) scale(.99)}}
-    @keyframes effectOrbitIn{from{opacity:0;transform:rotate(-18deg) scale(.72)}to{opacity:1;transform:rotate(4deg) scale(1)}}
-    @keyframes effectWaveIn{from{opacity:0;transform:translateX(50px) scale(.8)}to{opacity:1;transform:none}}
-    @keyframes effectSliceIn{from{opacity:0;transform:translateX(70px) skewX(-9deg)}to{opacity:1;transform:translateX(0) skewX(-9deg)}}
-
-    /* 02 · FILTERS — one scene, continuously changing emotional temperature */
-    .bg-filter-editorial{
-      --accent:#e0ad72;
-      background:#111416;
-    }
-    .filter-spectrum{position:absolute;inset:0;z-index:2;overflow:hidden;isolation:isolate}
-    .filter-spectrum::before{
-      content:"";position:absolute;inset:0;
-      background:
-        radial-gradient(circle at 82% 36%,rgba(255,222,188,.13),transparent 24%),
-        linear-gradient(90deg,#14202c 0%,#20313b 25%,#41403b 51%,#64483b 76%,#2d211f 100%);
-      filter:saturate(.86) brightness(.78);transform:scale(1.04);opacity:.76;
-    }
-    .filter-spectrum::after{
-      content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
-      background:linear-gradient(90deg,rgba(82,171,222,.18) 0%,rgba(70,119,145,.07) 29%,rgba(222,205,174,.025) 50%,rgba(235,150,86,.13) 77%,rgba(168,74,64,.14) 100%);
-      mix-blend-mode:color;opacity:.7;
-    }
-    .filter-light{
-      position:absolute;right:3%;top:6%;width:min(57vw,760px);height:88%;z-index:1;border-radius:48%;
-      background:radial-gradient(circle at 57% 38%,rgba(255,238,211,.28),rgba(219,162,106,.08) 31%,transparent 67%);
-      filter:blur(12px);opacity:0;transform:translateX(35px);
-    }
-    .filter-focus{
-      position:absolute;right:clamp(34px,10vw,150px);top:14%;width:min(29vw,390px);height:69%;z-index:6;
-      border:1px solid rgba(255,230,199,.24);border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 26px 65px rgba(0,0,0,.18);
-      background:linear-gradient(145deg,rgba(255,215,175,.035),rgba(255,255,255,.004));opacity:0;transform:translateX(24px);
-    }
-    .filter-focus::before{content:"FILM";position:absolute;left:18px;top:17px;font:700 8px/1 'Inter';letter-spacing:.22em;color:rgba(255,231,203,.78)}
-    .filter-focus::after{content:"";position:absolute;left:17px;right:17px;bottom:17px;height:1px;background:linear-gradient(90deg,rgba(255,226,190,.55),transparent)}
-    .tone-scale{
-      position:absolute;left:7%;right:7%;bottom:8%;z-index:9;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;
-      font:600 8px/1 'Inter';letter-spacing:.19em;text-transform:uppercase;color:rgba(236,232,223,.46);
-    }
-    .tone-scale::before{content:"";position:absolute;left:0;right:0;top:-15px;height:1px;background:linear-gradient(90deg,rgba(104,191,234,.44),rgba(236,232,223,.14),rgba(235,158,92,.48))}
-    .tone-scale span:nth-child(2){text-align:center;color:rgba(255,226,194,.78)}
-    .tone-scale span:nth-child(3){text-align:right}
-    .tone-marker{position:absolute;left:68%;top:-20px;width:10px;height:10px;border-radius:50%;background:#f0c08f;box-shadow:0 0 0 5px rgba(240,192,143,.10);opacity:0}
-    .filter-grain{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:.06;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' seed='8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.7'/%3E%3C/svg%3E")}
-    .bg-filter-editorial.is-active .filter-light{animation:filterLightIn 1.05s var(--ease) both}
-    .bg-filter-editorial.is-active .filter-focus{animation:filterFocusIn .9s var(--ease) .1s both}
-    .bg-filter-editorial.is-active .tone-marker{animation:filterMarkerIn .75s var(--ease) .24s both}
-    .bg-filter-editorial.is-active .filter-spectrum::after{animation:filterColorSet 1.15s var(--ease) both}
-    @keyframes filterLightIn{from{opacity:0;transform:translateX(35px) scale(.94)}to{opacity:1;transform:none}}
-    @keyframes filterSubjectIn{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
-    @keyframes filterFocusIn{from{opacity:0;transform:translateX(24px) scale(.98)}to{opacity:1;transform:none}}
-    @keyframes filterMarkerIn{from{opacity:0;transform:translateX(-54px)}to{opacity:1;transform:none}}
-    @keyframes filterColorSet{from{opacity:.05;transform:translateX(-3%)}to{opacity:.7;transform:none}}
-
-    /* 05 · BACKGROUND REMOVAL — background recedes, subject stays tactile and clear */
-    .bg-removal-editorial{
-      --accent:#8fc4ea;
-      background:
-        radial-gradient(circle at 74% 37%,rgba(144,192,226,.13),transparent 28%),
-        linear-gradient(145deg,#11171b 0%,#14191d 55%,#101315 100%);
-    }
-    .bg-removal-editorial .scene-meta{left:auto;right:clamp(24px,5vw,76px);text-align:right;max-width:min(30vw,390px)}
-    .bg-removal-editorial .scene-note{left:clamp(26px,5vw,76px);right:auto}
-    .removal-stage{position:absolute;inset:0;z-index:3;overflow:hidden;isolation:isolate}
-    .removal-clean-field{
-      position:absolute;right:5%;top:12%;width:min(50vw,660px);height:72%;border-radius:36px;
-      background:
-        radial-gradient(circle at 52% 32%,rgba(206,231,247,.18),transparent 27%),
-        linear-gradient(150deg,rgba(153,190,216,.13),rgba(236,232,223,.025) 56%,rgba(20,24,28,.18));
-      border:1px solid rgba(215,232,244,.10);box-shadow:inset 0 1px rgba(255,255,255,.045),0 36px 90px rgba(0,0,0,.20);
-      opacity:0;transform:scale(.96);
-    }
-    .removal-backdrop{
-      position:absolute;right:3%;top:9%;width:min(49vw,650px);height:74%;z-index:2;border-radius:34px;overflow:hidden;
-      border:1px solid rgba(236,232,223,.12);box-shadow:0 34px 72px rgba(0,0,0,.28);
-      background:
-        linear-gradient(180deg,rgba(255,255,255,.035),transparent 22%,rgba(0,0,0,.10)),
-        radial-gradient(circle at 72% 30%,rgba(203,227,241,.20),transparent 21%),
-        linear-gradient(138deg,#52616a 0%,#36454f 36%,#242d33 66%,#1a2024 100%);
-      transform-origin:72% 52%;opacity:1;
-    }
-    .removal-backdrop::before{
-      content:"";position:absolute;left:9%;right:9%;top:10%;bottom:10%;border-radius:26px;
-      background:
-        linear-gradient(115deg,rgba(255,255,255,.06),transparent 34%),
-        radial-gradient(circle at 21% 72%,rgba(219,192,146,.12),transparent 18%),
-        linear-gradient(160deg,rgba(255,255,255,.05),rgba(0,0,0,.11));
-      border:1px solid rgba(255,255,255,.055);
-    }
-    .removal-backdrop::after{content:"BACKGROUND";position:absolute;right:20px;bottom:18px;font:700 8px/1 'Inter';letter-spacing:.20em;color:rgba(236,232,223,.45)}
-    .removal-depth-line{position:absolute;right:4%;top:22%;width:min(17vw,230px);height:1px;z-index:7;background:linear-gradient(90deg,transparent,rgba(145,201,237,.58));transform-origin:right;opacity:0}
-    .removal-depth-line::after{content:"SEPARATED";position:absolute;right:0;top:-14px;font:700 8px/1 'Inter';letter-spacing:.19em;color:rgba(158,210,242,.64)}
-    .bg-removal-editorial.is-active .removal-clean-field{animation:cleanFieldIn .9s var(--ease) both}
-    .bg-removal-editorial.is-active .removal-backdrop{animation:backgroundRecede 1.05s var(--ease) .08s both}
-    .bg-removal-editorial.is-active .removal-depth-line{animation:depthLineIn .75s var(--ease) .30s both}
-    @keyframes cleanFieldIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
-    @keyframes backgroundRecede{from{opacity:1;transform:none;filter:none}to{opacity:.24;transform:translate(12%,3%) scale(.92) rotate(2deg);filter:blur(2px) saturate(.55)}}
-    @keyframes depthLineIn{from{opacity:0;transform:scaleX(.18)}to{opacity:1;transform:scaleX(1)}}
-
-    @media(max-width:900px){
-      .effect-orbit{right:-2%;width:min(50vw,500px)}
-      .filter-focus{right:5%;width:min(37vw,340px)}
-      .removal-clean-field,.removal-backdrop{right:1%;width:min(57vw,540px)}
-    }
-    @media(max-width:600px){
-      .bg-effect-editorial .scene-meta,.bg-removal-editorial .scene-meta{left:18px;right:auto;text-align:left;max-width:38vw}
-      .bg-removal-editorial .scene-note{display:none}
-      .effect-canvas::before{right:-44%;top:17%;width:112vw}
-      .effect-orbit{right:-35%;top:24%;width:92vw}
-      .effect-slice-one{top:34%;width:74vw;right:-14%}.effect-slice-two{top:50%;width:62vw;right:-19%}.effect-slice-three{top:63%;width:51vw;right:-8%}
-      .filter-focus{right:3%;top:21%;width:58vw;height:57%;border-radius:22px}
-      .tone-scale{left:5%;right:5%;bottom:5%;font-size:7px}
-      .removal-clean-field,.removal-backdrop{right:-22%;top:18%;width:86vw;height:60%;border-radius:26px}
-      .removal-depth-line{right:0;top:30%;width:34vw}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .bg-effect-editorial *,.bg-filter-editorial *,.bg-removal-editorial *{animation-duration:.001ms!important;animation-delay:0s!important}
-    }
-
-
-    /* ==========================================================
-       ABSTRACT PRODUCT SYSTEM · no figurative silhouettes
-       Effect = kinetic type · Filter = tonal panels · Removal = mask logic
-    ========================================================== */
-
-    /* 01 · EFFECT — KINETIC TYPOGRAPHY */
-    .bg-effect-editorial{
-      --accent:#c9ff3f;
-      background:
-        radial-gradient(circle at 78% 22%,rgba(201,255,63,.055),transparent 24%),
-        linear-gradient(118deg,#090a0d 0%,#090a0d 56%,#101116 56%,#0b0c10 100%);
-    }
-    .effect-kinetic{position:absolute;inset:0;z-index:3;overflow:hidden;isolation:isolate}
-    .effect-word{
-      position:absolute;left:-2.5vw;top:50%;transform:translateY(-51%);
-      font:900 clamp(190px,31vw,520px)/.72 'Outfit',sans-serif;
-      letter-spacing:-.13em;color:#ecebe5;white-space:nowrap;
-      opacity:0;will-change:transform,opacity;
-    }
-    .effect-word::before,.effect-word::after{
-      content:attr(data-text);position:absolute;inset:0;pointer-events:none;
-      color:transparent;-webkit-text-stroke:1px rgba(236,235,229,.18);
-    }
-    .effect-word::before{transform:translate(22px,-18px);opacity:.7}
-    .effect-word::after{transform:translate(-14px,24px);opacity:.38}
-    .effect-slice-v2{
-      position:absolute;left:-5%;width:72%;height:clamp(26px,4.2vw,66px);
-      border-top:1px solid rgba(236,235,229,.14);border-bottom:1px solid rgba(236,235,229,.10);
-      background:rgba(201,255,63,.84);mix-blend-mode:difference;
-      transform:translateX(-108%) skewX(-8deg);opacity:0;
-    }
-    .effect-slice-v2.slice-a{top:30%}
-    .effect-slice-v2.slice-b{top:49%;left:7%;width:61%;height:clamp(18px,2.7vw,42px);background:rgba(236,235,229,.66)}
-    .effect-slice-v2.slice-c{top:65%;left:-1%;width:48%;height:clamp(10px,1.5vw,22px);background:rgba(201,255,63,.58)}
-    .effect-axis{position:absolute;left:6%;right:7%;bottom:12%;height:1px;background:rgba(236,235,229,.14);transform:scaleX(0);transform-origin:left}
-    .effect-axis::before{content:"00";position:absolute;left:0;top:10px;font:600 8px/1 'Inter';letter-spacing:.18em;color:rgba(236,235,229,.34)}
-    .effect-axis::after{content:"100";position:absolute;right:0;top:10px;font:600 8px/1 'Inter';letter-spacing:.18em;color:rgba(236,235,229,.34)}
-    .effect-caption-v2{position:absolute;left:6%;top:15%;display:flex;align-items:baseline;gap:14px;color:#ecebe5;opacity:0}
-    .effect-caption-v2 b{font:800 12px/1 'Outfit';letter-spacing:.12em;color:var(--accent)}
-    .effect-caption-v2 span{font:600 9px/1 'Inter';letter-spacing:.19em;text-transform:uppercase;color:rgba(236,235,229,.44)}
-    .bg-effect-editorial.is-active .effect-word{animation:fxWordIn .88s var(--ease) both}
-    .bg-effect-editorial.is-active .effect-slice-v2{animation:fxSliceIn .78s cubic-bezier(.76,0,.24,1) both}
-    .bg-effect-editorial.is-active .slice-b{animation-delay:.08s}
-    .bg-effect-editorial.is-active .slice-c{animation-delay:.16s}
-    .bg-effect-editorial.is-active .effect-axis{animation:fxAxisIn .72s var(--ease) .18s both}
-    .bg-effect-editorial.is-active .effect-caption-v2{animation:fxMetaIn .45s ease .38s both}
-    @keyframes fxWordIn{from{opacity:0;transform:translate(-34px,-48%) scaleX(.94)}to{opacity:.94;transform:translate(0,-51%) scaleX(1)}}
-    @keyframes fxSliceIn{0%{opacity:0;transform:translateX(-108%) skewX(-8deg)}18%{opacity:1}100%{opacity:1;transform:translateX(0) skewX(-8deg)}}
-    @keyframes fxAxisIn{to{transform:scaleX(1)}}
-    @keyframes fxMetaIn{to{opacity:1}}
-
-    /* 02 · FILTER — EDITORIAL TONE PANELS */
-    .bg-filter-editorial{
-      --accent:#a76a42;
-      background:#dedbd3;
-    }
-    .bg-filter-editorial::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.34),transparent 36%,rgba(255,255,255,.12));z-index:1}
-    .bg-filter-editorial .scene-note{color:rgba(20,20,18,.42)}
-    .bg-filter-editorial .scene-note::before{background:#6c4b39}
-    .filter-studies{position:absolute;inset:0;z-index:3;overflow:hidden}
-    .filter-stack{position:absolute;right:4.5%;top:13%;bottom:13%;width:min(54vw,720px);display:grid;grid-template-columns:.78fr .94fr 1.28fr .78fr;gap:clamp(8px,1vw,14px)}
-    .filter-study{position:relative;overflow:hidden;border-radius:3px;opacity:0;transform:translateY(34px);box-shadow:0 18px 44px rgba(45,39,34,.10)}
-    .filter-study::before{content:attr(data-index);position:absolute;left:14px;top:14px;z-index:2;font:700 9px/1 'Inter';letter-spacing:.16em;color:rgba(255,255,255,.62)}
-    .filter-study::after{content:attr(data-label);position:absolute;left:14px;bottom:14px;z-index:2;font:700 8px/1 'Inter';letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72)}
-    .filter-study.study-cool{background:linear-gradient(155deg,#9cb5bf 0%,#58717b 52%,#24363e 100%)}
-    .filter-study.study-soft{background:linear-gradient(155deg,#c9c0b4 0%,#958d83 52%,#59534d 100%)}
-    .filter-study.study-film{background:radial-gradient(circle at 68% 22%,rgba(255,237,206,.34),transparent 23%),linear-gradient(155deg,#c79a70 0%,#855f47 48%,#3c2e28 100%)}
-    .filter-study.study-quiet{background:linear-gradient(155deg,#a9a39a 0%,#6e6b66 48%,#343434 100%);filter:saturate(.25)}
-    .filter-study span{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 28%,rgba(17,17,17,.12));mix-blend-mode:soft-light}
-    .filter-study.is-selected{outline:1px solid rgba(70,46,30,.40);outline-offset:4px}
-    .filter-study.is-selected::before{color:#fff}
-    .filter-study.is-selected i{position:absolute;right:14px;top:14px;width:8px;height:8px;border-radius:50%;background:#f3e2ca;box-shadow:0 0 0 5px rgba(243,226,202,.15)}
-    .filter-heading-v2{position:absolute;left:6%;top:16%;display:grid;gap:8px;color:#171715;opacity:0}
-    .filter-heading-v2 strong{font:800 clamp(24px,3vw,46px)/.92 'Outfit';letter-spacing:-.055em}
-    .filter-heading-v2 span{font:600 9px/1.4 'Inter';letter-spacing:.18em;text-transform:uppercase;color:rgba(23,23,21,.40)}
-    .filter-scale-v2{position:absolute;left:6%;bottom:13%;width:min(24vw,290px);display:grid;grid-template-columns:1fr 1fr 1fr;font:600 8px/1 'Inter';letter-spacing:.15em;text-transform:uppercase;color:rgba(23,23,21,.36);opacity:0}
-    .filter-scale-v2::before{content:"";position:absolute;left:0;right:0;top:-13px;height:2px;background:linear-gradient(90deg,#668da0,#b8a98e,#b66f43)}
-    .filter-scale-v2 span:nth-child(2){text-align:center}.filter-scale-v2 span:nth-child(3){text-align:right}
-    .bg-filter-editorial.is-active .filter-study{animation:studyIn .68s var(--ease) both}
-    .bg-filter-editorial.is-active .filter-study:nth-child(2){animation-delay:.07s}
-    .bg-filter-editorial.is-active .filter-study:nth-child(3){animation-delay:.14s}
-    .bg-filter-editorial.is-active .filter-study:nth-child(4){animation-delay:.21s}
-    .bg-filter-editorial.is-active .filter-heading-v2,.bg-filter-editorial.is-active .filter-scale-v2{animation:studyMetaIn .48s ease .28s both}
-    @keyframes studyIn{to{opacity:1;transform:none}}
-    @keyframes studyMetaIn{to{opacity:1}}
-
-    /* 05 · BACKGROUND REMOVAL — BRAND MASK */
-    .bg-removal-editorial{
-      --accent:#111311;
-      background:#e8e7e1;
-    }
-    .bg-removal-editorial::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(130deg,rgba(255,255,255,.42),transparent 46%)}
-    .bg-removal-editorial .scene-note{left:clamp(26px,5vw,76px);right:auto;color:rgba(19,20,18,.38)}
-    .bg-removal-editorial .scene-note::before{background:#20251f}
-    .removal-mask-demo{position:absolute;inset:0;z-index:3;overflow:hidden}
-    .removal-board{position:absolute;right:5%;top:13%;width:min(49vw,650px);height:72%;overflow:hidden;border-radius:22px;background:#cfd0ca;box-shadow:0 30px 74px rgba(42,43,39,.16);opacity:0;transform:translateY(24px) scale(.985)}
-    .removal-source-v2{position:absolute;inset:0;background:radial-gradient(circle at 74% 22%,rgba(220,240,230,.28),transparent 24%),linear-gradient(145deg,#33423a 0%,#1c2922 52%,#0f1512 100%)}
-    .removal-source-v2::after{content:"";position:absolute;inset:9%;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(120deg,rgba(255,255,255,.06),transparent 36%)}
-    .removal-clean-v2{position:absolute;inset:0;background-color:#d9dad5;background-image:linear-gradient(45deg,rgba(20,24,21,.055) 25%,transparent 25%,transparent 75%,rgba(20,24,21,.055) 75%),linear-gradient(45deg,rgba(20,24,21,.055) 25%,transparent 25%,transparent 75%,rgba(20,24,21,.055) 75%);background-position:0 0,16px 16px;background-size:32px 32px;clip-path:inset(0 0 0 82%)}
-    .removal-replace-v2{position:absolute;inset:0;background:radial-gradient(circle at 77% 22%,rgba(255,255,255,.55),transparent 18%),linear-gradient(145deg,#d9dfc8 0%,#9eb89c 52%,#5e7865 100%);clip-path:inset(0 0 0 100%)}
-    .removal-split-v2{position:absolute;left:82%;top:0;bottom:0;z-index:6;width:1px;background:rgba(255,255,255,.75);box-shadow:0 0 22px rgba(255,255,255,.30)}
-    .removal-split-v2::before{content:"MASK";position:absolute;left:12px;top:16px;font:700 8px/1 'Inter';letter-spacing:.20em;color:rgba(255,255,255,.62)}
-    .removal-meta-v2{position:absolute;left:6%;top:16%;display:grid;gap:7px;color:#161815;opacity:0}
-    .removal-meta-v2 strong{font:800 clamp(24px,3vw,46px)/.92 'Outfit';letter-spacing:-.055em}
-    .removal-meta-v2 span{font:600 9px/1.4 'Inter';letter-spacing:.18em;text-transform:uppercase;color:rgba(22,24,21,.38)}
-    .removal-legend-v2{position:absolute;left:6%;bottom:14%;display:flex;gap:18px;font:700 8px/1 'Inter';letter-spacing:.16em;text-transform:uppercase;color:rgba(22,24,21,.34);opacity:0}
-    .removal-legend-v2 span{display:flex;align-items:center;gap:7px}.removal-legend-v2 i{display:block;width:6px;height:6px;border-radius:50%;background:#263128}.removal-legend-v2 span:nth-child(2) i{background:#91a890}.removal-legend-v2 span:nth-child(3) i{background:#e8e7e1;border:1px solid rgba(22,24,21,.18)}
-    .bg-removal-editorial.is-active .removal-board{animation:maskBoardIn .78s var(--ease) both}
-    .bg-removal-editorial.is-active .removal-clean-v2{animation:maskReveal 1.02s cubic-bezier(.65,0,.35,1) .18s both}
-    .bg-removal-editorial.is-active .removal-split-v2{animation:maskSplit 1.02s cubic-bezier(.65,0,.35,1) .18s both}
-    .bg-removal-editorial.is-active .removal-replace-v2{animation:maskReplace .76s var(--ease) .72s both}
-    .bg-removal-editorial.is-active .removal-meta-v2,.bg-removal-editorial.is-active .removal-legend-v2{animation:maskMetaIn .45s ease .38s both}
-    @keyframes maskBoardIn{to{opacity:1;transform:none}}
-    @keyframes maskMarkIn{to{opacity:1;transform:translate(-50%,-50%)}}
-    @keyframes maskReveal{from{clip-path:inset(0 0 0 82%)}to{clip-path:inset(0 0 0 42%)}}
-    @keyframes maskSplit{from{left:82%}to{left:42%}}
-    @keyframes maskReplace{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 70%)}}
-    @keyframes maskMetaIn{to{opacity:1}}
-
-    @media(max-width:900px){
-      .effect-word{font-size:clamp(170px,34vw,360px)}
-      .effect-slice-v2{width:77%}
-      .filter-stack{right:2%;width:min(60vw,590px)}
-      .filter-heading-v2,.filter-scale-v2{left:4%}
-      .removal-board{right:2%;width:min(58vw,560px)}
-      .removal-meta-v2,.removal-legend-v2{left:4%}
-    }
-    @media(max-width:600px){
-      .effect-word{left:-14%;top:48%;font-size:64vw;opacity:.75}
-      .effect-slice-v2{left:-18%;width:104%}.effect-slice-v2.slice-b{left:-8%;width:88%}.effect-slice-v2.slice-c{left:-12%;width:72%}
-      .effect-caption-v2{left:5%;top:18%}.effect-axis{left:5%;right:5%;bottom:7%}
-      .filter-stack{left:4%;right:4%;top:23%;bottom:18%;width:auto;grid-template-columns:.72fr .8fr 1.2fr .72fr;gap:5px}
-      .filter-study::before,.filter-study::after{left:7px}.filter-study::before{top:8px;font-size:6px}.filter-study::after{bottom:8px;font-size:6px;writing-mode:vertical-rl}
-      .filter-heading-v2{left:5%;top:16%}.filter-heading-v2 strong{font-size:22px}.filter-scale-v2{left:5%;bottom:7%;width:50vw;font-size:6px}
-      .removal-board{right:-22%;top:24%;width:88vw;height:54%;border-radius:16px}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .effect-kinetic *,.filter-studies *,.removal-mask-demo *{animation-duration:.001ms!important;animation-delay:0s!important}
-    }
-
-
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="./assets/images/reel-poster.jpg" as="image">
+  <link rel="stylesheet" href="./app/landing.css">
+  <script defer src="./app/landing.js"></script>
 </head>
-<body>
-
-<header class="topbar">
-  <a href="#" class="topbar-brand">
-    <img src="./assets/icon/ic_app_logo.png" alt="Vidiback" class="topbar-logo" onerror="this.style.display='none'">
-    <span class="topbar-title font-display">Vidiback</span>
-  </a>
-  <details class="language-switcher" id="languageSwitcher">
-    <summary class="language-trigger" id="currentLanguage">한국어</summary>
-    <nav class="language-menu" aria-label="언어 선택">
-      <a class="language-option" href="#" data-lang="ko" aria-current="true">한국어</a>
-      <a class="language-option" href="#" data-lang="ja" aria-current="false">日本語</a>
-      <a class="language-option" href="#" data-lang="en" aria-current="false">English</a>
-    </nav>
-  </details>
-</header>
-
-
-<main class="main-content">
-
-  <!-- Hero -->
-  <section class="hero" id="hero">
-    <div class="hero-content" id="heroContent">
-      <h1 class="font-display" data-i18n="heroTitle1">나만의 방식으로 만드세요<br><span class="brand">Vidiback과 함께</span></h1>
-      
-      <a href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" class="play-badge" data-analytics="google-play" data-analytics-location="hero">
-        <img src="./assets/images/google_play_badge.png" alt="Get it on Google Play" onerror="this.style.display='none'">
+<body id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Vidiback">
+        <img src="./assets/icon/ic_app_logo.png" alt="Vidiback logo">
+        <span>Vidiback</span>
       </a>
+
+      <nav id="navigation" class="header-nav" data-label="menu" aria-label="메뉴">
+        <a href="#features" data-i18n="navFeatures">주요 기능</a>
+        <a href="#workflow" data-i18n="navWorkflow">편집 방법</a>
+        <a href="#tools" data-i18n="navTools">무료 도구</a>
+      </nav>
+
+      <div class="header-actions">
+        <details class="lang-menu" id="languageSwitcher">
+          <summary class="lang-trigger" id="currentLanguage" data-label="langLabel" aria-label="한국어"><svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span data-i18n="langLabel">한국어</span></summary>
+          <div class="lang-dropdown">
+            <a class="lang-option" href="?lang=ko" data-lang="ko" aria-current="true">한국어</a>
+            <a class="lang-option" href="?lang=en" data-lang="en" aria-current="false">English</a>
+            <a class="lang-option" href="?lang=ja" data-lang="ja" aria-current="false">日本語</a>
+          </div>
+        </details>
+        <a class="download header-download" href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="header">
+            <svg class="icon arrow-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-i18n="headerDownload">무료 다운로드</span>
+          </a>
+        <button class="mobile-menu" type="button" aria-controls="navigation" aria-expanded="false" data-label="menu" aria-label="메뉴"><svg class="icon menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+      </div>
     </div>
-    <a href="#featuresSection" class="scroll-indicator" id="scrollIndicator" aria-label="Scroll down">
-      <span class="scroll-text" data-i18n="scrollText">스크롤하여 더 알아보기</span>
-      <svg class="scroll-chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 9l6 6 6-6"/>
-      </svg>
-    </a>
-  </section>
+  </header>
 
-  <!-- Sticky Mockup -->
-  <section class="features-mockup-section" id="featuresSection">
-    <div class="mockup-sticky-wrapper">
-
-      <!-- ── EDITORIAL PRODUCT FILM BACKGROUNDS ── -->
-      <div class="feature-backgrounds" id="featureBackgrounds">
-        <!-- 01 · Effects -->
-        <div class="feature-bg bg-effect-editorial">
-          <div class="scene-note">Signal · Texture · Motion</div>
-          <div class="effect-kinetic" aria-hidden="true">
-            <div class="effect-word" data-text="FX">FX</div>
-            <div class="effect-slice-v2 slice-a"></div>
-            <div class="effect-slice-v2 slice-b"></div>
-            <div class="effect-slice-v2 slice-c"></div>
-            <div class="effect-axis"></div>
-          </div>
+  <main>
+    <section class="hero container">
+      <div class="hero-copy">
+        <h1 data-i18n-html="heroTitle">누구나 쉽게 하는<br><span>AI 영상 편집</span></h1>
+        <p class="hero-desc" data-i18n-html="heroDesc">컷 편집부터 AI 자동 자막, 배경 제거까지.<br>스마트폰 하나로 나만의 영상을 완성하세요.</p>
+        <div class="hero-actions">
+          <a class="download hero-download" href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="hero">
+            <svg class="icon store" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M3.6 2.3A2 2 0 0 0 3 3.8v16.4c0 .6.2 1.1.6 1.5l9.7-9.7zM4.7 1.76 15.9 8.1l-1.8 3.1zM4.7 1.76c.45-.12.9-.06 1.4.23l11.14 6.34-3.13 2.87zm0 20.48c.45.12.9.06 1.4-.23l11.14-6.34-3.13-2.87zm10.23-10.24 3.3-3.09 2.96 1.7a1.58 1.58 0 0 1 0 2.78l-2.96 1.7z"/></g></svg><span data-i18n="headerDownload">무료 다운로드</span>
+          </a>
+          <button class="preview" type="button"><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4.9a1.4 1.4 0 0 1 2.12-1.2l12 7.1a1.4 1.4 0 0 1 0 2.4l-12 7.1A1.4 1.4 0 0 1 6 19.1Z"/></svg><span data-i18n="heroExplore">영상 보기</span></button>
         </div>
-
-        <!-- 02 · Filters -->
-        <div class="feature-bg bg-filter-editorial">
-          <div class="scene-note">Temperature · Contrast · Grain</div>
-          <div class="filter-studies" aria-hidden="true">
-            <div class="filter-stack">
-              <div class="filter-study study-cool" data-index="01" data-label="Cool"><span></span></div>
-              <div class="filter-study study-soft" data-index="02" data-label="Soft"><span></span></div>
-              <div class="filter-study study-film is-selected" data-index="03" data-label="Film"><i></i><span></span></div>
-              <div class="filter-study study-quiet" data-index="04" data-label="Mono"><span></span></div>
-            </div>
-            <div class="filter-scale-v2"><span>Cool</span><span>Neutral</span><span>Warm</span></div>
-          </div>
-        </div>
-
-        <!-- 03 · Auto Caption -->
-        <div class="feature-bg bg-caption-editorial">
-          <div class="scene-note">Auto generated captions</div>
-          <div class="caption-timeline">
-            <div class="caption-ticks"><span>00:01</span><span>00:02</span><span>00:03</span><span>00:04</span></div>
-            <div class="caption-line"></div>
-            <div class="caption-playhead"></div>
-            <div class="caption-clips">
-              <div class="caption-clip clip-one">Make every</div>
-              <div class="caption-clip clip-two">moment</div>
-              <div class="caption-clip clip-three is-current">yours</div>
-            </div>
-            <div class="caption-status">Speech analyzed · text placed on timeline</div>
-          </div>
-        </div>
-
-        <!-- 04 · Motion Tracking -->
-        <div class="feature-bg bg-motion-editorial">
-          <div class="scene-note">Subject path recorded</div>
-          <svg class="tracking-path" viewBox="0 0 1120 700" preserveAspectRatio="none" aria-hidden="true"><path d="M 80 620 C 280 560 250 160 510 250 C 760 340 770 110 1040 210"/></svg>
-          <div class="tracking-dot"></div>
-        </div>
-
-        <!-- 05 · Background Removal -->
-        <div class="feature-bg bg-removal-editorial">
-          <div class="scene-note">Source · Mask · Replace</div>
-          <div class="removal-mask-demo" aria-hidden="true">
-            <div class="removal-board">
-              <div class="removal-source-v2"></div>
-              <div class="removal-clean-v2"></div>
-              <div class="removal-replace-v2"></div>
-              <div class="removal-split-v2"></div>
-            </div>
-            <div class="removal-legend-v2"><span><i></i>Source</span><span><i></i>Replace</span><span><i></i>Mask</span></div>
-          </div>
-        </div>
-
-        <!-- 06 · Text -->
-        <div class="feature-bg bg-text-editorial">
-          <div class="scene-note">Typography with purpose</div>
-          <div class="editorial-statement"><span class="outline">Create</span> <span class="accent">your</span> story</div>
-        </div>
-
-        <!-- 07 · Stickers -->
-        <div class="feature-bg bg-sticker-editorial">
-          <div class="scene-note">Drag · Drop · Done</div>
-          <div class="decal decal-one">✦</div><div class="decal decal-two">WOW</div><div class="decal decal-three">YOUR MOMENT</div>
-        </div>
-
-        <!-- 08 · Transitions -->
-        <div class="feature-bg bg-transition-editorial">
-          <div class="scene-note">Next cut</div>
-          <div class="transition-frame"></div><div class="transition-slab"><span>Next Cut</span></div>
-        </div>
-
       </div>
 
-      <!-- Phone -->
-      <div class="phone-mockup" id="scrollContainer">
-
-        <div class="mockup-track" id="mockupTrack">
-          <section class="snap-section" data-feature="01 · Effects">
-            <video class="snap-video" src="./assets/videos/effect_feature.mp4" preload="auto" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f2Title">시선을 끄는 <span>효과</span></h2><p data-i18n="f2Desc">다양한 화면 효과로 영상에 몰입감을 더해줍니다.<br>원하는 느낌을 직관적으로 입혀보세요.</p></div>
-          </section>
-          <section class="snap-section" data-feature="02 · Filters">
-            <video class="snap-video" src="./assets/videos/filter_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f3Title">분위기를 바꾸는 <span>필터</span></h2><p data-i18n="f3Desc">단순한 터치 한 번으로<br>영상의 전체적인 톤 앤 매너를 바꿀 수 있습니다.</p></div>
-          </section>
-          <section class="snap-section" data-feature="03 · Auto Caption">
-            <video class="snap-video" src="./assets/videos/auto_caption_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f1Title">똑똑한 <span>자동 자막</span></h2><p data-i18n="f1Desc">영상 속 음성을 인식해 자막을 바로 달아줍니다.<br>귀찮은 타이핑 시간을 아껴보세요.</p></div>
-          </section>
-          <section class="snap-section" data-feature="04 · Motion Tracking">
-            <video class="snap-video" src="./assets/videos/motion_tracking_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f4Title">놓치지 않는 <span>모션 트래킹</span></h2><p data-i18n="f4Desc">움직이는 대상을 부드럽게 따라갑니다.<br>원하는 위치에 요소를 자연스럽게 고정해 보세요.</p></div>
-          </section>
-          <section class="snap-section" data-feature="05 · Background Removal">
-            <video class="snap-video" src="./assets/videos/cutout_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f5Title">깔끔한 <span>배경 제거</span></h2><p data-i18n="f5Desc">복잡한 조작 없이 피사체만 분리할 수 있습니다.<br>피사체를 더 돋보이게 만들어 보세요.</p></div>
-          </section>
-          <section class="snap-section" data-feature="06 · Text">
-            <video class="snap-video" src="./assets/videos/text_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f7Title">감각적인 <span>텍스트</span></h2><p data-i18n="f7Desc">영상의 메시지를 가장 잘 전달할 수 있는<br>텍스트 디자인과 애니메이션을 제공합니다.</p></div>
-          </section>
-          <section class="snap-section" data-feature="07 · Stickers">
-            <video class="snap-video" src="./assets/videos/sticker_feature.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f6Title">포인트를 더하는 <span>스티커</span></h2><p data-i18n="f6Desc">위트 있는 스티커로 영상에 재미를 더해줍니다.<br>원하는 곳에 자유롭게 붙여보세요.</p></div>
-          </section>
-          <section class="snap-section" data-feature="08 · Transitions">
-            <video class="snap-video" src="./assets/videos/transition_feature_v2.mp4" preload="metadata" loop muted playsinline data-video></video>
-            <div class="snap-content"><h2 class="font-display" data-i18n="f8Title">자연스러운 <span>화면 전환</span></h2><p data-i18n="f8Desc">컷과 컷 사이를 부드럽게 이어주어<br>뚝뚝 끊기지 않는 영상을 완성할 수 있습니다.</p></div>
-          </section>
+      <div class="editor">
+        <video id="reel" muted playsinline preload="metadata" poster="./assets/images/reel-poster.jpg" src="./assets/videos/vidiback-reel.mp4" data-label="heroExplore" aria-label="영상 보기" controls></video>
+        <div class="timeline" hidden>
+          <div class="transport">
+            <span class="time"><span id="clock">00:02</span> / 00:15</span>
+            <button class="toggle" type="button" data-label="play" aria-label="재생"><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4.9a1.4 1.4 0 0 1 2.12-1.2l12 7.1a1.4 1.4 0 0 1 0 2.4l-12 7.1A1.4 1.4 0 0 1 6 19.1Z"/></svg><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="butt"/></svg></button>
+            <button class="expand-button" type="button" data-label="expand" aria-label="전체 화면"><svg class="icon expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+          </div>
+          <div class="tracks">
+            <div class="frames" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="wave" aria-hidden="true"><svg class="icon music" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg><canvas width="1200" height="44"></canvas></div>
+            <div class="playhead" aria-hidden="true"></div>
+            <input id="seek" type="range" min="0" max="15" value="2" step="0.01" data-label="seek" aria-label="재생 위치">
+          </div>
         </div>
-        <div class="progress-bar-container"><div class="progress-bar-fill" id="progressFill"></div></div>
       </div>
+    </section>
 
-    </div>
-  </section>
+    <dialog id="viewer" data-label="heroExplore" aria-label="영상 보기">
+      <button type="button" data-label="close" aria-label="닫기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </dialog>
 
-  <!-- Grid -->
-  <section class="grid-section">
-    <div class="grid-header">
-      <h2 class="font-display" data-i18n="gridTitle">핵심 편집 기능을 <span>무료로</span></h2>
-      <p data-i18n="gridDesc">창작에 필요한 기본 도구들을 제약 없이 제공합니다.</p>
-    </div>
-    <div class="feature-grid">
-      <div class="grid-card"><h3 data-i18n="grid1">정밀한 자르기</h3><p data-i18n="grid1Desc">원하는 구간을 완벽하게 선택하고 분할, 병합하여 컷 편집을 빠르게 완성합니다.</p></div>
-      <div class="grid-card"><h3 data-i18n="grid2">최대 10배속 속도 조절</h3><p data-i18n="grid2Desc">슬로우 모션부터 최대 10배속 고속 재생까지 역동적인 타임랩스 효과를 구현합니다.</p></div>
-      <div class="grid-card"><h3 data-i18n="grid3">직관적인 오디오 녹음</h3><p data-i18n="grid3Desc">영상 위에 생생한 나레이션이나 목소리를 즉시 녹음하여 몰입감을 더합니다.</p></div>
-      <div class="grid-card"><h3 data-i18n="grid4">자유로운 비율 조절</h3><p data-i18n="grid4Desc">유튜브, 릴스, 틱톡 등 각 플랫폼 규격에 최적화된 화면 비율로 바로 전환합니다.</p></div>
-      <div class="grid-card"><h3 data-i18n="grid5">강력한 PIP 지원</h3><p data-i18n="grid5Desc">메인 영상 위에 또 다른 비디오나 이미지를 레이어로 얹어 다채로운 연출이 가능합니다.</p></div>
-    </div>
-  </section>
+    <nav id="features" class="feature-links container" aria-label="주요 기능" data-label="navFeatures">
+      <a href="#group-0" data-select="0"><svg class="symbol" viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="6" width="30" height="24" rx="5"/><rect x="7" y="20" width="22" height="6" rx="2" class="fill"/><path d="M9 23h7m4 0h7M9 17h3m4 0h11"/></svg><span data-i18n="tab0">자동 자막</span></a>
+      <a href="#group-0" data-select="1"><svg class="symbol" viewBox="0 0 36 36" aria-hidden="true"><circle class="fill" cx="18" cy="20" r="11"/><path d="M12 4H8a4 4 0 0 0-4 4v4M24 4h4a4 4 0 0 1 4 4v4M4 24v4a4 4 0 0 0 4 4h4m12 0h4a4 4 0 0 0 4-4v-4" stroke-dasharray="4 4"/><circle cx="18" cy="14" r="5"/><path d="M9 27c1-9 17-9 18 0"/></svg><span data-i18n="tab1">배경 제거</span></a>
+      <a href="#group-1" data-select="2"><svg class="symbol" viewBox="0 0 36 36" aria-hidden="true"><circle class="fill" cx="18" cy="18" r="8"/><circle cx="18" cy="18" r="12"/><circle cx="18" cy="18" r="4"/><path d="M18 2v8m0 16v8M2 18h8m16 0h8"/></svg><span data-i18n="tab2">모션 트래킹</span></a>
+      <a href="#group-1" data-select="3"><svg class="symbol" viewBox="0 0 36 36" aria-hidden="true"><path class="fill" d="M7 26A13 13 0 0 1 30 13L18 22Z"/><path d="M6 29a15 15 0 1 1 24 0ZM18 8v3M8 18l2 1m18-1-2 1M18 22l7-10"/><circle cx="18" cy="22" r="2.3" fill="currentColor"/></svg><span data-i18n="tab3">타임 리매핑</span></a>
+      <a href="#group-2" data-select="4"><svg class="symbol" viewBox="0 0 36 36" aria-hidden="true"><circle class="fill" cx="18" cy="13" r="10"/><circle cx="18" cy="13" r="9.5"/><circle cx="12.5" cy="23" r="9.5"/><circle cx="23.5" cy="23" r="9.5"/></svg><span data-i18n="tab4">필터</span></a>
+      <a href="#group-2" data-select="5"><svg class="symbol" viewBox="0 0 36 36" aria-hidden="true"><rect class="fill" x="6" y="9" width="17" height="21" rx="3"/><rect x="3" y="6" width="13" height="24" rx="3"/><rect x="20" y="6" width="13" height="24" rx="3"/><path d="m9 14 3.5 4L9 22m15-8 3.5 4-3.5 4"/></svg><span data-i18n="tab5">화면 전환</span></a>
+      <a href="#group-2" data-select="6"><svg class="symbol" viewBox="0 0 36 36" aria-hidden="true"><circle class="fill" cx="17" cy="18" r="13"/><path d="M32 18a14 14 0 1 0-14 14h3l11-11Zm-11 14v-6a5 5 0 0 1 5-5h6M12 20q3 5 8 2"/><path d="M13 14v1m9-1v1" stroke-width="3"/></svg><span data-i18n="tab6">스티커</span></a>
+    </nav>
 
-  <!-- CTA -->
-  <section class="cta-section" id="ctaSection">
-    <div class="cta-glow"></div>
-    <h2 class="font-display" data-i18n="ctaTitle">컷 편집부터 화려한 효과까지 한 번에.<br>Vidiback</h2>
-    <div class="download-badges">
-      <a href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" class="play-badge" data-analytics="google-play" data-analytics-location="cta"><img src="./assets/images/google_play_badge.png" alt="Get it on Google Play" onerror="this.style.display='none'"></a>
-    </div>
-  </section>
+    <div class="showcase container">
+      <section class="demo" id="group-0">
+        <div class="demo-text">
+          <h2 data-i18n-html="group0">말소리는 자막으로,<br>배경은 원하는 대로</h2>
+          <div class="choice">
+            <h3><button type="button" data-feature="0" aria-expanded="true" aria-controls="detail-0"><span data-i18n="tab0">자동 자막</span><svg class="icon right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></h3>
+            <p id="detail-0" data-i18n="f1Desc">영상 속 음성을 인식해 자막을 자동으로 생성합니다. 타이핑 시간을 아끼고 편집 속도를 높이세요.</p>
+          </div>
+          <div class="choice">
+            <h3><button type="button" data-feature="1" aria-expanded="false" aria-controls="detail-1"><span data-i18n="tab1">배경 제거</span><svg class="icon right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></h3>
+            <p id="detail-1" data-i18n="f2Desc" hidden>복잡한 마스킹 없이 피사체만 정교하게 분리합니다. 원하는 배경이나 효과 위에 자연스럽게 합성해 보세요.</p>
+          </div>
+          <a class="download feature-0-download" href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="feature-0">
+            <svg class="icon store" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M3.6 2.3A2 2 0 0 0 3 3.8v16.4c0 .6.2 1.1.6 1.5l9.7-9.7zM4.7 1.76 15.9 8.1l-1.8 3.1zM4.7 1.76c.45-.12.9-.06 1.4.23l11.14 6.34-3.13 2.87zm0 20.48c.45.12.9.06 1.4-.23l11.14-6.34-3.13-2.87zm10.23-10.24 3.3-3.09 2.96 1.7a1.58 1.58 0 0 1 0 2.78l-2.96 1.7z"/></g></svg><span data-i18n="headerDownload">무료 다운로드</span>
+          </a>
+        </div>
+        <div class="sample">
+          <video muted playsinline loop controls preload="none" data-label="tab0" aria-label="자동 자막" src="./assets/videos/auto_caption_feature.mp4"></video>
+          <button class="toggle" type="button" data-label="play" aria-label="재생" hidden><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4.9a1.4 1.4 0 0 1 2.12-1.2l12 7.1a1.4 1.4 0 0 1 0 2.4l-12 7.1A1.4 1.4 0 0 1 6 19.1Z"/></svg><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="butt"/></svg></button>
+        </div>
+      </section>
 
-  <footer id="siteFooter" class="footer">
-    <div class="footer-container">
+      <section class="demo" id="group-1">
+        <div class="demo-text">
+          <h2 data-i18n-html="group1">움직임에 맞춰<br>속도와 시선을 조절하세요</h2>
+          <div class="choice">
+            <h3><button type="button" data-feature="3" aria-expanded="true" aria-controls="detail-3"><span data-i18n="tab3">타임 리매핑</span><svg class="icon right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></h3>
+            <p id="detail-3" data-i18n="f4Desc">슬로우 모션부터 고속 재생까지 구간별 속도를 자유롭게 조절해 리듬감을 살려보세요.</p>
+          </div>
+          <div class="choice">
+            <h3><button type="button" data-feature="2" aria-expanded="false" aria-controls="detail-2"><span data-i18n="tab2">모션 트래킹</span><svg class="icon right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></h3>
+            <p id="detail-2" data-i18n="f3Desc" hidden>움직이는 대상을 부드럽게 추적해 텍스트와 스티커를 자연스럽게 고정합니다.</p>
+          </div>
+          <a class="download feature-1-download" href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="feature-1">
+            <svg class="icon store" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M3.6 2.3A2 2 0 0 0 3 3.8v16.4c0 .6.2 1.1.6 1.5l9.7-9.7zM4.7 1.76 15.9 8.1l-1.8 3.1zM4.7 1.76c.45-.12.9-.06 1.4.23l11.14 6.34-3.13 2.87zm0 20.48c.45.12.9.06 1.4-.23l11.14-6.34-3.13-2.87zm10.23-10.24 3.3-3.09 2.96 1.7a1.58 1.58 0 0 1 0 2.78l-2.96 1.7z"/></g></svg><span data-i18n="headerDownload">무료 다운로드</span>
+          </a>
+        </div>
+        <div class="sample">
+          <video muted playsinline loop controls preload="none" data-label="tab3" aria-label="타임 리매핑" src="./assets/videos/time_remapping-web.mp4"></video>
+          <button class="toggle" type="button" data-label="play" aria-label="재생" hidden><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4.9a1.4 1.4 0 0 1 2.12-1.2l12 7.1a1.4 1.4 0 0 1 0 2.4l-12 7.1A1.4 1.4 0 0 1 6 19.1Z"/></svg><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="butt"/></svg></button>
+        </div>
+      </section>
+
+      <section class="demo" id="group-2">
+        <div class="demo-text">
+          <h2 data-i18n-html="group2">장면마다 나만의<br>분위기를 더하세요</h2>
+          <div class="choice">
+            <h3><button type="button" data-feature="4" aria-expanded="true" aria-controls="detail-4"><span data-i18n="tab4">필터</span><svg class="icon right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></h3>
+            <p id="detail-4" data-i18n="f5Desc">간단한 터치 한 번으로 영상 전체의 톤과 무드를 세련되게 완성할 수 있습니다.</p>
+          </div>
+          <div class="choice">
+            <h3><button type="button" data-feature="5" aria-expanded="false" aria-controls="detail-5"><span data-i18n="tab5">화면 전환</span><svg class="icon right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></h3>
+            <p id="detail-5" data-i18n="f6Desc" hidden>컷과 컷 사이를 매끄럽게 연결해 끊김 없이 몰입감 있는 영상을 완성합니다.</p>
+          </div>
+          <div class="choice">
+            <h3><button type="button" data-feature="6" aria-expanded="false" aria-controls="detail-6"><span data-i18n="tab6">스티커</span><svg class="icon right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></h3>
+            <p id="detail-6" data-i18n="f7Desc" hidden>감각적인 스티커를 원하는 위치와 타이밍에 배치해 영상의 재미와 전달력을 높이세요.</p>
+          </div>
+          <a class="download feature-2-download" href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="feature-2">
+            <svg class="icon store" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M3.6 2.3A2 2 0 0 0 3 3.8v16.4c0 .6.2 1.1.6 1.5l9.7-9.7zM4.7 1.76 15.9 8.1l-1.8 3.1zM4.7 1.76c.45-.12.9-.06 1.4.23l11.14 6.34-3.13 2.87zm0 20.48c.45.12.9.06 1.4-.23l11.14-6.34-3.13-2.87zm10.23-10.24 3.3-3.09 2.96 1.7a1.58 1.58 0 0 1 0 2.78l-2.96 1.7z"/></g></svg><span data-i18n="headerDownload">무료 다운로드</span>
+          </a>
+        </div>
+        <div class="sample">
+          <video muted playsinline loop controls preload="none" data-label="tab4" aria-label="필터" src="./assets/videos/filter-web.mp4"></video>
+          <button class="toggle" type="button" data-label="play" aria-label="재생" hidden><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4.9a1.4 1.4 0 0 1 2.12-1.2l12 7.1a1.4 1.4 0 0 1 0 2.4l-12 7.1A1.4 1.4 0 0 1 6 19.1Z"/></svg><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="butt"/></svg></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3-STEP WORKFLOW -->
+    <section class="section workflow-section" id="workflow">
+      <div class="container">
+        <div class="section-header">
+<h2 data-i18n="wfHeading">영상 편집이 처음이라면</h2>
+          <p data-i18n="wfSub">클립 선택부터 완성한 영상 내보내기까지 세 단계로 시작하세요.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3 data-i18n="step1Title">클립 가져오기 &amp; 빠른 컷 편집</h3>
+            <p data-i18n="step1Desc">사진, 동영상, 오디오를 타임라인에 불러와 원하는 구간만 정밀하게 자르고 이어 붙이세요.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3 data-i18n="step2Title">AI 기능과 효과로 디테일 완성</h3>
+            <p data-i18n="step2Desc">자동 자막, 배경 제거, 모션 트래킹, 타임 리매핑, 필터를 터치 몇 번으로 자연스럽게 적용합니다.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3 data-i18n="step3Title">플랫폼 규격에 맞춰 바로 공유</h3>
+            <p data-i18n="step3Desc">YouTube, Shorts, Reels, TikTok 비율에 맞춰 깔끔하게 내보내고 바로 업로드하세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FREE CORE TOOLS -->
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-header">
+<h2 data-i18n="toolsHeading">매일 쓰는 편집 도구는 무료로</h2>
+          <p data-i18n="toolsSub">영상 길이와 화면 비율을 바꾸고, 목소리와 텍스트를 더해 보세요.</p>
+        </div>
+
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+            </div>
+            <h3 data-i18n="t1Title">정밀한 자르기 &amp; 분할</h3>
+            <p data-i18n="t1Desc">원하는 프레임을 정확히 선택해 분할하고 병합하여 빠른 컷 편집을 완성합니다.</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3 data-i18n="t2Title">최대 10배속 속도 조절</h3>
+            <p data-i18n="t2Desc">부드러운 슬로우 모션부터 최대 10배속 타임랩스까지 자유롭게 속도를 제어합니다.</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </div>
+            <h3 data-i18n="t3Title">직관적인 오디오 녹음</h3>
+            <p data-i18n="t3Desc">타임라인을 보며 나레이션과 보이스오버를 즉시 녹음하고 볼륨을 조절할 수 있습니다.</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="9" y1="5" x2="9" y2="19"/></svg>
+            </div>
+            <h3 data-i18n="t4Title">자유로운 화면 비율</h3>
+            <p data-i18n="t4Desc">9:16 숏폼부터 16:9 가로 영상, 1:1 피드까지 플랫폼 규격에 맞게 즉시 전환합니다.</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="10" width="8" height="7" rx="1"/></svg>
+            </div>
+            <h3 data-i18n="t5Title">강력한 PIP 레이어</h3>
+            <p data-i18n="t5Desc">메인 영상 위에 여러 영상과 이미지를 겹쳐 리액션·튜토리얼 등 다채로운 화면을 연출합니다.</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            </div>
+            <h3 data-i18n="t6Title">감각적인 텍스트 스타일</h3>
+            <p data-i18n="t6Desc">다양한 폰트와 텍스트 애니메이션으로 영상의 핵심 메시지를 선명하게 전달합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="ctaSection">
+      <div class="container">
+        <div class="cta-banner">
+          <h2 data-i18n-html="ctaTitle">지금 Vidiback으로<br>첫 영상을 만들어 보세요</h2>
+          <p data-i18n="ctaDesc">Google Play에서 무료로 설치하고 모바일에서 가장 간편한 영상 편집을 경험해 보세요.</p>
+          <div class="cta-actions">
+            <a class="download cta-download" href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="cta">
+            <svg class="icon store" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M3.6 2.3A2 2 0 0 0 3 3.8v16.4c0 .6.2 1.1.6 1.5l9.7-9.7zM4.7 1.76 15.9 8.1l-1.8 3.1zM4.7 1.76c.45-.12.9-.06 1.4.23l11.14 6.34-3.13 2.87zm0 20.48c.45.12.9.06 1.4-.23l11.14-6.34-3.13-2.87zm10.23-10.24 3.3-3.09 2.96 1.7a1.58 1.58 0 0 1 0 2.78l-2.96 1.7z"/></g></svg><span data-i18n="headerDownload">무료 다운로드</span>
+          </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter">
+    <div class="container">
       <div class="footer-top">
-        <div class="footer-brand"><h2 class="font-display">Vidiback</h2></div>
-        <div class="footer-links-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <img src="./assets/icon/ic_app_logo.png" alt="Vidiback logo">
+            <span>Vidiback</span>
+          </a>
+          <p data-i18n="footerTagline">누구나 쉽고 빠르게 완성하는 모바일 AI 영상 에디터</p>
+        </div>
+
+        <div class="footer-cols">
           <div class="footer-col">
             <h3 data-i18n="footerPolicy">정책</h3>
             <ul>
-              <li><a href="./terms.html" data-i18n="footerTerms">이용약관</a></li>
-              <li><a href="./privacy.html" data-i18n="footerPrivacy">개인정보처리방침</a></li>
+              <li><a href="./terms.html?lang=ko" data-legal-link="terms" data-i18n="footerTerms">서비스 약관</a></li>
+              <li><a href="./privacy.html?lang=ko" data-legal-link="privacy" data-i18n="footerPrivacy">개인정보처리방침</a></li>
+              <li><a href="./licenses.html" data-i18n="footerLicenses">오픈소스 라이선스</a></li>
             </ul>
           </div>
           <div class="footer-col">
             <h3 data-i18n="footerContact">문의하기</h3>
-            <ul><li><a href="mailto:vidiback.app@gmail.com">vidiback.app@gmail.com</a></li></ul>
+            <ul>
+              <li><a href="mailto:vidiback.app@gmail.com">vidiback.app@gmail.com</a></li>
+              <li><a href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="footer">Google Play</a></li>
+            </ul>
           </div>
         </div>
       </div>
+
       <div class="footer-bottom">
         <div class="company-info" data-i18n-html="companyInfo">
-          상호명: 모그레빅스 (Mogrevix)<br>대표자: 이상준<br>사업자번호: 427-33-01973<br>주소: 대구광역시 서구 국채보상로81길 59-9
+          상호명: 모그레빅스 (Mogrevix) · 대표자: 이상준 · 사업자등록번호: 427-33-01973<br>주소: 대구광역시 서구 국채보상로81길 59-9 · 이메일: vidiback.app@gmail.com
         </div>
+        <div class="copyright">© Mogrevix. All rights reserved.</div>
       </div>
     </div>
   </footer>
 
-</main>
-
-<script>
-/* ============================================================
-   FIREBASE ANALYTICS (GA4)
-   ============================================================ */
-const firebaseMeasurementId = document.querySelector('meta[name="firebase-measurement-id"]')?.content?.trim() || '';
-const hasValidFirebaseMeasurementId = /^G-[A-Z0-9]+$/i.test(firebaseMeasurementId);
-const isAnalyticsDebug = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-
-window.dataLayer = window.dataLayer || [];
-function gtag(){ dataLayer.push(arguments); }
-
-if (hasValidFirebaseMeasurementId) {
-  const analyticsScript = document.createElement('script');
-  analyticsScript.async = true;
-  analyticsScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(firebaseMeasurementId)}`;
-  document.head.appendChild(analyticsScript);
-
-  gtag('js', new Date());
-  gtag('config', firebaseMeasurementId, {
-    send_page_view: true,
-    anonymize_ip: true,
-    debug_mode: isAnalyticsDebug
-  });
-}
-
-function trackEvent(name, params = {}) {
-  if (!hasValidFirebaseMeasurementId) return;
-  const eventParams = isAnalyticsDebug ? { ...params, debug_mode: true } : params;
-  gtag('event', name, eventParams);
-  if (isAnalyticsDebug) console.debug('[Analytics]', name, eventParams);
-}
-
-document.querySelectorAll('[data-analytics="google-play"]').forEach(link => {
-  link.addEventListener('click', () => {
-    trackEvent('store_click', {
-      store: 'google_play',
-      placement: link.dataset.analyticsLocation || 'unknown',
-      link_url: link.href
-    });
-  });
-});
-
-const ctaSection = document.getElementById('ctaSection');
-if (ctaSection && 'IntersectionObserver' in window) {
-  let hasTrackedCtaView = false;
-  const ctaObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!hasTrackedCtaView && entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-        hasTrackedCtaView = true;
-        trackEvent('cta_view', { placement: 'cta' });
-        ctaObserver.disconnect();
-      }
-    });
-  }, { threshold: [0.5] });
-  ctaObserver.observe(ctaSection);
-}
-
-/* ============================================================
-   LANGUAGE TRANSLATIONS
-   ============================================================ */
-const translations = {
-  ko:{
-    langKo:'한국어',langJa:'日本語',langEn:'English',
-    heroTitle1:'나만의 방식으로 만드세요<br><span class="brand">Vidiback과 함께</span>',
-    scrollText:'스크롤하여 더 알아보기',
-    f1Title:'똑똑한 <span>자동 자막</span>',f1Desc:'영상 속 음성을 인식해 자막을 바로 달아줍니다.<br>귀찮은 타이핑 시간을 아껴보세요.',
-    f2Title:'시선을 끄는 <span>효과</span>',f2Desc:'다양한 화면 효과로 영상에 몰입감을 더해줍니다.<br>원하는 느낌을 직관적으로 입혀보세요.',
-    f3Title:'분위기를 바꾸는 <span>필터</span>',f3Desc:'단순한 터치 한 번으로<br>영상의 전체적인 톤 앤 매너를 바꿀 수 있습니다.',
-    f4Title:'놓치지 않는 <span>모션 트래킹</span>',f4Desc:'움직이는 대상을 부드럽게 따라갑니다.<br>원하는 위치에 요소를 자연스럽게 고정해 보세요.',
-    f5Title:'깔끔한 <span>배경 제거</span>',f5Desc:'복잡한 조작 없이 피사체만 분리할 수 있습니다.<br>피사체를 더 돋보이게 만들어 보세요.',
-    f6Title:'포인트를 더하는 <span>스티커</span>',f6Desc:'위트 있는 스티커로 영상에 재미를 더해줍니다.<br>원하는 곳에 자유롭게 붙여보세요.',
-    f7Title:'감각적인 <span>텍스트</span>',f7Desc:'영상의 메시지를 가장 잘 전달할 수 있는<br>텍스트 디자인과 애니메이션을 제공합니다.',
-    f8Title:'자연스러운 <span>화면 전환</span>',f8Desc:'컷과 컷 사이를 부드럽게 이어주어<br>뚝뚝 끊기지 않는 영상을 완성할 수 있습니다.',
-    gridTitle:'핵심 편집 기능을 <span>무료로</span>',gridDesc:'창작에 필요한 기본 도구들을 제약 없이 제공합니다.',
-    grid1:'정밀한 자르기',grid1Desc:'원하는 구간을 완벽하게 선택하고 분할, 병합하여 컷 편집을 빠르게 완성합니다.',
-    grid2:'최대 10배속 속도 조절',grid2Desc:'슬로우 모션부터 최대 10배속 고속 재생까지 역동적인 타임랩스 효과를 구현합니다.',
-    grid3:'직관적인 오디오 녹음',grid3Desc:'영상 위에 생생한 나레이션이나 목소리를 즉시 녹음하여 몰입감을 더합니다.',
-    grid4:'자유로운 비율 조절',grid4Desc:'유튜브, 릴스, 틱톡 등 각 플랫폼 규격에 최적화된 화면 비율로 바로 전환합니다.',
-    grid5:'강력한 PIP 지원',grid5Desc:'메인 영상 위에 또 다른 비디오나 이미지를 레이어로 얹어 다채로운 연출이 가능합니다.',
-    ctaTitle:'컷 편집부터 화려한 효과까지 한 번에.<br>Vidiback',
-    companyInfo:'상호명: 모그레빅스 (Mogrevix)<br>대표자: 이상준<br>사업자번호: 427-33-01973<br>주소: 대구광역시 서구 국채보상로81길 59-9',
-    footerPolicy:'정책',footerTerms:'이용약관',footerPrivacy:'개인정보처리방침',footerContact:'문의하기'
-  },
-  en:{
-    langKo:'한국어',langJa:'日本語',langEn:'English',
-    heroTitle1:'Create It Your Way<br>with <span class="brand">Vidiback</span>',
-    scrollText:'Scroll to explore',
-    f1Title:'Smart <span>Auto Captions</span>',f1Desc:'Recognize speech and add subtitles instantly.<br>Save time on manual typing.',
-    f2Title:'Eye-catching <span>Effects</span>',f2Desc:'Add depth to your videos with visual effects.<br>Apply the exact mood you want intuitively.',
-    f3Title:'Mood-changing <span>Filters</span>',f3Desc:'Change the overall tone and manner<br>of your video with a simple touch.',
-    f4Title:'Seamless <span>Motion Tracking</span>',f4Desc:'Follow moving subjects smoothly.<br>Pin elements naturally where you want them.',
-    f5Title:'Clean <span>Background Removal</span>',f5Desc:'Isolate subjects without complex masking.<br>Make your subject stand out easily.',
-    f6Title:'Playful <span>Stickers</span>',f6Desc:'Add a touch of fun to your videos<br>with well-placed stickers.',
-    f7Title:'Expressive <span>Text</span>',f7Desc:'Deliver your message effectively with<br>clean text designs and subtle animations.',
-    f8Title:'Natural <span>Transitions</span>',f8Desc:'Connect scenes smoothly to create<br>a seamless viewing experience.',
-    gridTitle:'Core Features for <span>Free</span>',gridDesc:'Essential creation tools offered completely free without limitations.',
-    grid1:'Precise Cutting',grid1Desc:'Select exact intervals, split, and merge to speed up your rough cuts.',
-    grid2:'Up to 10x Speed Control',grid2Desc:'Control video pace freely from cinematic slow-mo to ultra-fast 10x timelapses.',
-    grid3:'Intuitive Audio Recording',grid3Desc:'Record voiceovers and commentary over your project instantly.',
-    grid4:'Seamless Ratio Adjustment',grid4Desc:'Switch layouts optimized for YouTube, Reels, or TikTok instantly.',
-    grid5:'Powerful PIP Support',grid5Desc:'Overlay multiple videos or images on top of main tracks for layered visuals.',
-    ctaTitle:'Cut editing to stunning effects all at once.<br>Vidiback',
-    companyInfo:'Company: Mogrevix<br>CEO: Sangjun Lee<br>Business Number: 427-33-01973<br>Address: 59-9, Gukchaebosang-ro 81-gil, Seo-gu, Daegu',
-    footerPolicy:'Policies',footerTerms:'Terms of Service',footerPrivacy:'Privacy Policy',footerContact:'Contact Us'
-  },
-  ja:{
-    langKo:'한국어',langJa:'日本語',langEn:'English',
-    heroTitle1:'自分だけのスタイルでつくろう<br><span class="brand">Vidibackとともに</span>',
-    scrollText:'スクロールして詳しく見る',
-    f1Title:'スマートな<span>自動字幕</span>',f1Desc:'音声を認識してすぐに字幕を追加します。<br>面倒な入力作業の時間を節約できます。',
-    f2Title:'目を引く<span>エフェクト</span>',f2Desc:'多彩な視覚効果で動画に没入感を加えます。<br>直感的に望む雰囲気を適用してみてください。',
-    f3Title:'雰囲気を変える<span>フィルター</span>',f3Desc:'シンプルなワンタッチで、<br>動画全体のトーンや雰囲気を変えることができます。',
-    f4Title:'滑らかな<span>モーショントラッキング</span>',f4Desc:'動く被写体をスムーズに追跡します。<br>望む位置に要素を自然に固定してみてください。',
-    f5Title:'すっきりとした<span>背景透過</span>',f5Desc:'複雑な操作なしに被写体だけを分離できます。<br>被写体をより際立たせてみてください。',
-    f6Title:'アクセントになる<span>ステッカー</span>',f6Desc:'ユーモアのあるステッカーで動画に面白さを加えます。<br>好きな場所に自由に貼り付けてみてください。',
-    f7Title:'魅力的な<span>テキスト</span>',f7Desc:'メッセージを効果的に伝えることができる<br>テキストデザインとアニメーションを提供します。',
-    f8Title:'自然な<span>場面転換</span>',f8Desc:'カットとカットの間をスムーズに繋ぎ、<br>途切れることのない動画を完成させます。',
-    gridTitle:'主要編集機能を<span>無料で</span>',gridDesc:'創作に必要な基本ツールを制限なしで提供します。',
-    grid1:'精密なトリミング',grid1Desc:'お好みの区間を完全に選択し、分割・結合してカット編集を素早く完了します。',
-    grid2:'最大10倍速の速度調整',grid2Desc:'スローモーションから最大10倍速の高速再生まで、ダイナミックなタイムラプス効果を実現します。',
-    grid3:'直感的な音声録音',grid3Desc:'動画の上に鮮明なナレーションや声を即座に録音し、没入感を高めます。',
-    grid4:'自由な比率調整',grid4Desc:'YouTube、Reels、TikTokなど、各プラットフォームの規格に最適化された画面比率に即座に切り替えます。',
-    grid5:'強力なPIP対応',grid5Desc:'メイン動画の上に別のビデオや画像をレイヤーとして重ね、多彩な演出が可能です。',
-    ctaTitle:'カット編集から華やかなエフェクトまで一度に。<br>Vidiback',
-    companyInfo:'商号: Mogrevix<br>代表者: イ・サンジュン<br>事業者登録番号: 427-33-01973<br>住所: 大邱広域市西区国債報償路81キル59-9',
-    footerPolicy:'ポリシー',footerTerms:'利用規約',footerPrivacy:'プライバシーポリシー',footerContact:'お問い合わせ'
-  }
-};
-
-const langSwitcher = document.getElementById('languageSwitcher');
-const langOptions  = document.querySelectorAll('.language-option');
-const currentLangBtn = document.getElementById('currentLanguage');
-
-function applyLang(lang) {
-  langOptions.forEach(o => o.setAttribute('aria-current','false'));
-  const active = document.querySelector(`.language-option[data-lang="${lang}"]`);
-  if(active) active.setAttribute('aria-current','true');
-  currentLangBtn.textContent = translations[lang]['lang'+lang.charAt(0).toUpperCase()+lang.slice(1)];
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach(el => { const k=el.getAttribute('data-i18n'); if(translations[lang][k]) el.innerHTML=translations[lang][k]; });
-  document.querySelectorAll('[data-i18n-html]').forEach(el => { const k=el.getAttribute('data-i18n-html'); if(translations[lang][k]) el.innerHTML=translations[lang][k]; });
-  try{localStorage.setItem('vidiback-lang',lang)}catch(e){}
-}
-langOptions.forEach(o => o.addEventListener('click', e => {
-  e.preventDefault();
-  const lang = o.getAttribute('data-lang');
-  applyLang(lang);
-  trackEvent('language_change', { language: lang });
-  langSwitcher.removeAttribute('open');
-}));
-document.addEventListener('click', e => { if(!langSwitcher.contains(e.target)) langSwitcher.removeAttribute('open'); });
-const initLang = (()=>{ try{return localStorage.getItem('vidiback-lang')}catch(e){} return null; })()
-  || (navigator.language.startsWith('ja')?'ja':navigator.language.startsWith('en')?'en':'ko');
-applyLang(translations[initLang]?initLang:'ko');
-
-/* ============================================================
-   RAF SCROLL LOOP
-   ============================================================ */
-const progressFill  = document.getElementById('progressFill');
-const mockupSection = document.getElementById('featuresSection');
-const mockupTrack   = document.getElementById('mockupTrack');
-const snapSections  = document.querySelectorAll('.snap-section');
-const featureBGs    = document.querySelectorAll('.feature-bg');
-let activeVideo = null, currentSnapIndex = -1;
-
-function rafLoop() {
-  const scrollY = window.scrollY, winH = window.innerHeight;
-  if(scrollY < winH) {
-    heroContent.style.opacity = Math.max(0, 1 - scrollY/(winH*.8));
-    const scrollIndicator = document.getElementById('scrollIndicator');
-    if(scrollIndicator) {
-      const scrollOpacity = Math.max(0, 1 - scrollY/(winH*.35));
-      scrollIndicator.style.opacity = scrollOpacity;
-      scrollIndicator.style.pointerEvents = scrollOpacity <= 0 ? 'none' : 'auto';
-    }
-  }
-
-  const rect = mockupSection?.getBoundingClientRect();
-  if(rect && mockupTrack) {
-    const dist = rect.height - winH;
-    let prog = -rect.top / dist;
-    if(prog >= 0 && prog <= 1.05) {
-      prog = Math.max(0, Math.min(1, prog));
-      const N = 8;
-      const idx = Math.min(Math.floor(prog * N), N-1);
-      if(idx !== currentSnapIndex) {
-        currentSnapIndex = idx;
-        mockupSection.dataset.scene = String(idx);
-        mockupTrack.style.transform = `translateY(-${idx*12.5}%)`;
-        snapSections.forEach((sec,i) => {
-          const vid = sec.querySelector('video');
-          if(i===idx){ sec.classList.add('is-active'); if(vid){vid.currentTime=0;vid.play().catch(()=>{}); activeVideo=vid;} }
-          else        { sec.classList.remove('is-active'); if(vid&&!vid.paused)vid.pause(); }
-        });
-        featureBGs.forEach((bg,i) => {
-          bg.classList.toggle('is-active', i===idx);
-          bg.style.setProperty('--scene-progress', i===idx ? (prog*N-idx).toFixed(3) : '0');
-        });
-      }
-      if(activeVideo && Number.isFinite(activeVideo.duration) && activeVideo.duration>0)
-        progressFill.style.width = (activeVideo.currentTime/activeVideo.duration*100)+'%';
-      else
-        progressFill.style.width = ((prog*N-idx)*100)+'%';
-    } else if(prog<0 && currentSnapIndex!==-1) {
-      currentSnapIndex=-1;
-      delete mockupSection.dataset.scene;
-      snapSections.forEach(s=>{s.classList.remove('is-active');const v=s.querySelector('video');if(v&&!v.paused)v.pause();});
-      featureBGs.forEach(b=>b.classList.remove('is-active'));
-      progressFill.style.width='0%';
-    }
-  }
-  requestAnimationFrame(rafLoop);
-}
-requestAnimationFrame(rafLoop);
-
-/* Smooth anchors */
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    const t = a.getAttribute('href');
-    if(t&&t!=='#'){const el=document.querySelector(t);if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}}
-  });
-});
-</script>
-</body>
+  </body>
 </html>
