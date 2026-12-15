@@ -257,9 +257,7 @@ function applyLang(lang, persist = false) {
   });
 
   legalLinks.forEach((link) => {
-    const type = link.dataset.legalLink;
-    if (type === 'terms') link.href = `./terms.html?lang=${next}`;
-    if (type === 'privacy') link.href = `./privacy.html?lang=${next}`;
+    link.href = `./${link.dataset.legalLink}.html?lang=${next}`;
   });
 
   document.querySelectorAll('[data-label]').forEach(el => {

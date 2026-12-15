@@ -1,79 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Vidiback open source license notices.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="./assets/icon/ic_app_logo.png">
-  <title>OSS Notice | Vidiback</title>
-  <style>
-    * { box-sizing: border-box; }
-    html { min-width: 320px; background: #fff; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
-    body {
-      margin: 0;
-      color: #111;
-      background: #fff;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    a { color: #00e; text-decoration: underline; }
-    .page { width: min(100%, 920px); margin: 0 auto; padding: 0 6px 32px; }
-    .title-bar {
-      margin: 0 0 22px;
-      padding: 18px 16px;
-      color: #fff;
-      background: #000;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .intro {
-      padding: 0 10px 20px;
-      color: #6d7682;
-      border-bottom: 1px solid #cfcfcf;
-    }
-    .intro p { margin: 0 0 12px; }
-    .notice-list { padding: 22px 10px 0; }
-    .notice-item { margin: 0 0 18px; }
-    .notice-item h2 {
-      margin: 0;
-      color: #000;
-      font-size: 15px;
-      line-height: 1.25;
-      font-weight: 700;
-    }
-    .notice-item p {
-      margin: 1px 0 0 20px;
-      color: #6d7682;
-      line-height: 1.22;
-    }
-    .license-toggle {
-      margin-left: 20px;
-      color: #000;
-      line-height: 1.35;
-    }
-    .license-toggle::before { content: "▶ "; }
-    @media (max-width: 640px) {
-      body { font-size: 13px; }
-      .page { padding: 0 0 28px; }
-      .title-bar { margin-bottom: 18px; padding: 16px 14px; }
-      .intro, .notice-list { padding-left: 14px; padding-right: 14px; }
-      .notice-item p, .license-toggle { margin-left: 14px; }
-    }
-  </style>
+  <title>오픈소스 라이선스 | Vidiback</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./app/landing.css">
+  <link rel="stylesheet" href="./app/legal.css">
+  <script defer src="./app/legal.js"></script>
 </head>
-<body>
-  <main class="page">
-    <header class="title-bar">OSS Notice | Vidiback</header>
+<body id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html?lang=ko#top" aria-label="Vidiback">
+        <img src="./assets/icon/ic_app_logo.png" alt="Vidiback logo">
+        <span>Vidiback</span>
+      </a>
 
-    <section class="intro" aria-label="Open source notice introduction">
+      <nav id="navigation" class="header-nav" data-label="menu" aria-label="메뉴">
+        <a href="./index.html?lang=ko#features" data-i18n="navFeatures">주요 기능</a>
+        <a href="./index.html?lang=ko#workflow" data-i18n="navWorkflow">편집 방법</a>
+        <a href="./index.html?lang=ko#tools" data-i18n="navTools">무료 도구</a>
+      </nav>
+
+      <div class="header-actions">
+        <details class="lang-menu" id="languageSwitcher">
+          <summary class="lang-trigger" id="currentLanguage" data-label="langLabel" aria-label="한국어"><svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span data-i18n="langLabel">한국어</span></summary>
+          <div class="lang-dropdown">
+            <a class="lang-option" href="?lang=ko" data-lang="ko" aria-current="true">한국어</a>
+            <a class="lang-option" href="?lang=en" data-lang="en" aria-current="false">English</a>
+            <a class="lang-option" href="?lang=ja" data-lang="ja" aria-current="false">日本語</a>
+          </div>
+        </details>
+        <a class="download header-download" href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="header">
+            <svg class="icon arrow-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-i18n="headerDownload">무료 다운로드</span>
+          </a>
+        <button class="mobile-menu" type="button" aria-controls="navigation" aria-expanded="false" data-label="menu" aria-label="메뉴"><svg class="icon menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="legal container" data-page="licenses">
+    <div class="document-title">
+      <h1><span data-i18n="footerLicenses">오픈소스 라이선스</span></h1>
+      
+    </div>
+    <nav class="policy-nav" aria-label="정책" data-label="footerPolicy">
+      <a href="./terms.html?lang=ko" data-legal-link="terms" data-i18n="footerTerms">서비스 약관</a>
+      <a href="./privacy.html?lang=ko" data-legal-link="privacy" data-i18n="footerPrivacy">개인정보처리방침</a>
+      <a aria-current="page" href="./licenses.html" data-i18n="footerLicenses">오픈소스 라이선스</a>
+    </nav>
+    <section class="intro" lang="en" aria-label="Open source notice introduction">
       <p>This application is Copyright © Mogrevix. All rights reserved.</p>
       <p>The following sets forth attribution notices for third party software that may be contained in this application.</p>
       <p>If you have any questions about these notices, please email us at <a href="mailto:vidiback.app@gmail.com">vidiback.app@gmail.com</a></p>
     </section>
 
-    <section class="notice-list" aria-label="Open source license notices">
+    <div class="search-bar" hidden>
+      <input type="search" id="search" placeholder="라이브러리 또는 라이선스 검색" aria-label="라이브러리 또는 라이선스 검색">
+      <output for="search"></output>
+    </div>
+    <p hidden id="empty" data-i18n="empty">검색 결과가 없습니다.</p>
+    <section class="notice-list" lang="en" aria-label="Open source license notices">
       <article class="notice-item">
         <h2>Android - platform - frameworks - base</h2>
         <p><a href="https://android.googlesource.com/platform/frameworks/base/" rel="noopener noreferrer">https://android.googlesource.com/platform/frameworks/base/</a></p>
@@ -536,12 +529,47 @@
         <div class="license-toggle">BSD-style license and third party notices</div>
       </article>
     </section>
-
-    <footer style="margin-top: 36px; padding-top: 20px; border-top: 1px solid #cfcfcf; color: #6d7682; font-size: 11px; line-height: 1.6; text-align: center;">
-      <div>Company: Mogrevix | Representative: Sangjun Lee | Business Registration No.: 427-33-01973</div>
-      <div>Address: 59-9, Gukchaebosang-ro 81-gil, Seo-gu, Daegu, Republic of Korea | Email: <a href="mailto:vidiback.app@gmail.com">vidiback.app@gmail.com</a></div>
-      <div style="margin-top: 6px;">© Mogrevix</div>
-    </footer>
+    <a class="back-top" href="#top"><span data-i18n="top">맨 위로</span> ↑</a>
   </main>
-</body>
+
+  <footer class="site-footer" id="siteFooter">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="./index.html?lang=ko">
+            <img src="./assets/icon/ic_app_logo.png" alt="Vidiback logo">
+            <span>Vidiback</span>
+          </a>
+          <p data-i18n="footerTagline">누구나 쉽고 빠르게 완성하는 모바일 AI 영상 에디터</p>
+        </div>
+
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h3 data-i18n="footerPolicy">정책</h3>
+            <ul>
+              <li><a href="./terms.html?lang=ko" data-legal-link="terms" data-i18n="footerTerms">서비스 약관</a></li>
+              <li><a href="./privacy.html?lang=ko" data-legal-link="privacy" data-i18n="footerPrivacy">개인정보처리방침</a></li>
+              <li><a href="./licenses.html" data-i18n="footerLicenses">오픈소스 라이선스</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3 data-i18n="footerContact">문의하기</h3>
+            <ul>
+              <li><a href="mailto:vidiback.app@gmail.com">vidiback.app@gmail.com</a></li>
+              <li><a href="https://play.google.com/store/apps/details?id=com.hegleb.vidiback" target="_blank" rel="noopener noreferrer" data-analytics="google-play" data-analytics-location="footer">Google Play</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="company-info" data-i18n-html="companyInfo">
+          상호명: 모그레빅스 (Mogrevix) · 대표자: 이상준 · 사업자등록번호: 427-33-01973<br>주소: 대구광역시 서구 국채보상로81길 59-9 · 이메일: vidiback.app@gmail.com
+        </div>
+        <div class="copyright">© Mogrevix. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  </body>
 </html>
